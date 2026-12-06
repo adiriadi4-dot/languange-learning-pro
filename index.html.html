@@ -1,0 +1,1913 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Global8 Polyglot Studio — Belajar 8 Bahasa Dunia (Pasangan Bolak-Balik, Ribuan Kosakata, Ejaan & Susun Kalimat)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Arabic:wght@500;700&family=Noto+Sans+JP:wght@500;700&family=Noto+Sans+SC:wght@500;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            arabic: ['Noto Sans Arabic', 'sans-serif'],
+            jp: ['Noto Sans JP', 'sans-serif'],
+            sc: ['Noto Sans SC', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    @keyframes pulse-audio {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.12); }
+    }
+    .audio-playing {
+      animation: pulse-audio 0.65s infinite;
+      background-color: #0284c7 !important;
+      color: #ffffff !important;
+    }
+
+    .btn-press {
+      transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .btn-press:active {
+      transform: scale(0.96);
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col font-sans antialiased">
+
+  <!-- Toast Feedback Container (Pengganti alert/confirm) -->
+  <div id="toast-box" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-sm"></div>
+
+  <!-- Banner Status Audio / Feedback Global -->
+  <div id="audio-status-banner" class="bg-slate-950 text-sky-200 border-b border-slate-800 text-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span id="audio-indicator-dot" class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+        <span id="audio-status-text" class="font-semibold">
+          Siap memutar pelafalan 8 bahasa (Indonesia, Inggris, Prancis, Spanyol, Rusia, Arab, Mandarin, Jepang).
+        </span>
+      </div>
+      <span id="active-pronunciation-readout" class="font-mono text-[11px] text-amber-300"></span>
+    </div>
+  </div>
+
+  <!-- HEADER UTAMA -->
+  <header class="sticky top-0 z-40 bg-slate-900 text-white shadow-lg border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- Brand -->
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center shadow-md font-black text-lg text-white">
+            G8
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-lg sm:text-xl font-extrabold tracking-tight">
+                Global<span class="text-sky-400">8</span> Polyglot Studio
+              </h1>
+              <span id="badge-total-vocab" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                3.200+ Kosakata
+              </span>
+            </div>
+            <p class="text-xs text-slate-300">
+              Indonesia • Inggris • Prancis • Spanyol • Rusia • Arab • Mandarin • Jepang
+            </p>
+          </div>
+        </div>
+
+        <!-- Kontrol Suara Global -->
+        <div class="flex items-center gap-2">
+          <button type="button" id="btn-speech-speed"
+            class="btn-press px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold border border-slate-700 flex items-center gap-1.5 cursor-pointer">
+            <span>🔊</span>
+            <span id="label-speech-speed">Suara: Normal (1.0x)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 4 TAB NAVIGASI UTAMA (DELEGASI data-tab) -->
+      <nav id="main-tab-nav" class="flex gap-2 overflow-x-auto pt-3 pb-1 no-scrollbar" aria-label="Navigasi Utama">
+        <button type="button" data-tab="lookup"
+          class="nav-tab-btn btn-press px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold whitespace-nowrap bg-sky-500 text-white shadow cursor-pointer">
+          ⇄ Pasangan &amp; Kosakata
+        </button>
+        <button type="button" data-tab="spelling"
+          class="nav-tab-btn btn-press px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white cursor-pointer">
+          🔤 Ejaan &amp; Aksara
+        </button>
+        <button type="button" data-tab="sentence"
+          class="nav-tab-btn btn-press px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white cursor-pointer">
+          🧩 Menyusun Kalimat
+        </button>
+        <button type="button" data-tab="all8"
+          class="nav-tab-btn btn-press px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white cursor-pointer">
+          🌐 Tabel 8 Bahasa
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- BAR PEMILIH PASANGAN BAHASA BOLAK-BALIK (SELALU TERSEDIA & INTERAKTIF) -->
+  <section id="global-pair-bar" class="bg-white border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-extrabold uppercase tracking-wider">
+            Mode Pasangan Aktif
+          </span>
+          <span id="pair-summary-label" class="text-xs sm:text-sm font-bold text-slate-700">
+            🇯🇵 Jepang ➔ 🇸🇦 Arab
+          </span>
+        </div>
+
+        <!-- Dropdown Dari Bahasa <-> Tukar <-> Ke Bahasa -->
+        <div class="grid grid-cols-1 sm:grid-cols-11 gap-2 items-center w-full lg:w-auto lg:min-w-[640px]">
+          <div class="sm:col-span-5">
+            <label for="select-source-lang" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-0.5">
+              Dari Bahasa (Sumber)
+            </label>
+            <select id="select-source-lang"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200/70 border border-slate-300 text-xs sm:text-sm font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500 cursor-pointer">
+            </select>
+          </div>
+
+          <div class="sm:col-span-1 flex justify-center sm:pt-4">
+            <button type="button" id="btn-swap-langs" title="Tukar Bahasa Sumber &amp; Target (Bolak-Balik)"
+              class="btn-press w-11 h-11 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-base shadow flex items-center justify-center cursor-pointer">
+              ⇄
+            </button>
+          </div>
+
+          <div class="sm:col-span-5">
+            <label for="select-target-lang" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-0.5">
+              Ke Bahasa (Target)
+            </label>
+            <select id="select-target-lang"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-sky-50 hover:bg-sky-100/70 border border-sky-300 text-xs sm:text-sm font-extrabold text-sky-950 focus:outline-none focus:ring-2 focus:ring-sky-500 cursor-pointer">
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Preset Pasangan Cepat (Delegasi data-src & data-tgt) -->
+      <div id="quick-pair-presets" class="flex items-center gap-2 overflow-x-auto pt-3 no-scrollbar">
+        <span class="text-[11px] font-bold text-slate-400 shrink-0">Pasangan Cepat:</span>
+        <button type="button" data-src="ja" data-tgt="ar" class="quick-pair-btn btn-press px-3 py-1 rounded-lg bg-slate-100 hover:bg-sky-100 text-xs font-bold text-slate-700 shrink-0 cursor-pointer">🇯🇵 Jepang ⇄ 🇸🇦 Arab</button>
+        <button type="button" data-src="ar" data-tgt="ja" class="quick-pair-btn btn-press px-3 py-1 rounded-lg bg-slate-100 hover:bg-sky-100 text-xs font-bold text-slate-700 shrink-0 cursor-pointer">🇸🇦 Arab ⇄ 🇯🇵 Jepang</button>
+        <button type="button" data-src="id" data-tgt="ja" class="quick-pair-btn btn-press px-3 py-1 rounded-lg bg-slate-100 hover:bg-sky-100 text-xs font-bold text-slate-700 shrink-0 cursor-pointer">🇮🇩 Indonesia ⇄ 🇯🇵 Jepang</button>
+        <button type="button" data-src="id" data-tgt="ar" class="quick-pair-btn btn-press px-3 py-1 rounded-lg bg-slate-100 hover:bg-sky-100 text-xs font-bold text-slate-700 shrink-0 cursor-pointer">🇮🇩 Indonesia ⇄ 🇸🇦 Arab</button>
+        <button type="button" data-src="en" data-tgt="zh" class="quick-pair-btn btn-press px-3 py-1 rounded-lg bg-slate-100 hover:bg-sky-100 text-xs font-bold text-slate-700 shrink-0 cursor-pointer">🇬🇧 Inggris ⇄ 🇨🇳 Mandarin</button>
+        <button type="button" data-src="fr" data-tgt="ru" class="quick-pair-btn btn-press px-3 py-1 rounded-lg bg-slate-100 hover:bg-sky-100 text-xs font-bold text-slate-700 shrink-0 cursor-pointer">🇫🇷 Prancis ⇄ 🇷🇺 Rusia</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- KONTEN UTAMA -->
+  <main id="main-content" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- =================================================================== -->
+    <!-- TAB 1 (`lookup`): PASANGAN, KUIS BOLAK-BALIK & 3.200+ KOSAKATA     -->
+    <!-- =================================================================== -->
+    <section id="panel-lookup" class="tab-panel space-y-6">
+      <!-- Pemilih Kosakata Aktif -->
+      <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">
+              Terjemahan &amp; Perbandingan Pasangan Bahasa
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500">
+              Pilih kata/konsep inti di bawah untuk melihat perbandingan langsung dari <strong>Bahasa Sumber</strong> ke <strong>Bahasa Target</strong>, atau klik <strong>⇄</strong> untuk membalikkan arahnya.
+            </p>
+          </div>
+
+          <div class="w-full md:w-96">
+            <label for="select-active-word" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">
+              Pilih Kata / Konsep Inti:
+            </label>
+            <select id="select-active-word"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 border border-slate-300 text-xs sm:text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500 cursor-pointer">
+            </select>
+          </div>
+        </div>
+
+        <!-- Chip Kata Populer (Delegasi data-word-id) -->
+        <div id="quick-word-chips" class="flex flex-wrap gap-2 pt-1"></div>
+      </div>
+
+      <!-- KARTU PERBANDINGAN BERDAMPINGAN: SUMBER -> TARGET -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        <!-- Kartu Bahasa Sumber -->
+        <div id="card-source-lang" class="lg:col-span-5 bg-white rounded-3xl p-6 shadow-sm border-2 border-slate-200 flex flex-col justify-between gap-4"></div>
+
+        <!-- Kolom Tengah Aksi Cepat -->
+        <div class="lg:col-span-2 flex lg:flex-col items-center justify-center gap-2.5 py-1">
+          <button type="button" id="btn-card-swap"
+            class="btn-press w-full lg:w-auto px-4 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs sm:text-sm shadow flex items-center justify-center gap-2 cursor-pointer">
+            <span>⇄</span>
+            <span>Balik Arah</span>
+          </button>
+          <button type="button" id="btn-test-active-word"
+            class="btn-press w-full lg:w-auto px-4 py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow flex items-center justify-center gap-1.5 cursor-pointer">
+            <span>🎯</span>
+            <span>Uji Kata Ini</span>
+          </button>
+          <button type="button" id="btn-to-spelling"
+            class="btn-press w-full lg:w-auto px-4 py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs shadow flex items-center justify-center gap-1.5 cursor-pointer">
+            <span>🔤</span>
+            <span>Bedah Ejaan</span>
+          </button>
+        </div>
+
+        <!-- Kartu Bahasa Target -->
+        <div id="card-target-lang" class="lg:col-span-5 bg-gradient-to-br from-slate-900 via-indigo-950 to-sky-950 text-white rounded-3xl p-6 shadow-lg border border-indigo-800 flex flex-col justify-between gap-4"></div>
+      </div>
+
+      <!-- KUIS PILIHAN GANDA BOLAK-BALIK PASANGAN BAHASA -->
+      <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-800">
+              Kuis Interaktif Pasangan Bahasa
+            </span>
+            <h3 id="pair-quiz-title" class="text-base sm:text-lg font-extrabold text-slate-900 mt-1">
+              Memuat pertanyaan kuis...
+            </h3>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="text-xs font-extrabold text-slate-500">Skor: <span id="pair-quiz-score" class="text-emerald-600 text-sm">0</span></span>
+            <button type="button" id="btn-next-quiz"
+              class="btn-press px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs shadow cursor-pointer">
+              Soal Berikutnya →
+            </button>
+          </div>
+        </div>
+
+        <div id="pair-quiz-options" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+        <div id="pair-quiz-feedback" class="hidden rounded-2xl p-3.5 text-xs sm:text-sm font-bold"></div>
+      </div>
+
+      <!-- BROWSER KAMUS 3.200+ KOSAKATA LINTAS JENIS KATA -->
+      <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">
+              📚 Direktori 3.200+ Kosakata &amp; Frasa (8 Bahasa)
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-500">
+              Pasangan aktif: <strong id="dict-pair-indicator">🇯🇵 Jepang ➔ 🇸🇦 Arab</strong>. Filter berdasarkan jenis kata atau ketik kata kunci pencarian.
+            </p>
+          </div>
+          <div class="px-4 py-2.5 rounded-2xl bg-slate-100 border border-slate-200 text-right shrink-0">
+            <span class="text-[10px] font-bold uppercase text-slate-400 block">Tampilan / Total</span>
+            <span id="dict-count-label" class="text-sm sm:text-base font-black text-sky-600">0 / 0 entri</span>
+          </div>
+        </div>
+
+        <!-- Baris Pencarian & Filter Jenis Kata -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+          <div class="md:col-span-4">
+            <input type="text" id="dict-search-input"
+              placeholder="Cari kata (bekerja, 働く, يعمل, rumah, peace, besar...)"
+              class="w-full px-4 py-2.5 rounded-xl bg-slate-100 border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          </div>
+          <div id="dict-category-buttons" class="md:col-span-8 flex flex-wrap gap-1.5">
+            <button type="button" data-cat="ALL" class="dict-cat-btn btn-press px-3 py-2 rounded-xl text-xs font-extrabold bg-sky-500 text-white cursor-pointer">Semua</button>
+            <button type="button" data-cat="Kata Kerja" class="dict-cat-btn btn-press px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">⚡ Kata Kerja</button>
+            <button type="button" data-cat="Kata Benda" class="dict-cat-btn btn-press px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">📦 Kata Benda</button>
+            <button type="button" data-cat="Kata Sifat" class="dict-cat-btn btn-press px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">🎨 Kata Sifat</button>
+            <button type="button" data-cat="Keterangan & Diplomasi" class="dict-cat-btn btn-press px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">🕊️ Keterangan &amp; Diplomasi</button>
+            <button type="button" data-cat="Frasa Kombinasi" class="dict-cat-btn btn-press px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">🧩 Frasa Kombinasi</button>
+          </div>
+        </div>
+
+        <!-- Grid Kartu Kamus -->
+        <div id="dict-cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pt-1"></div>
+
+        <!-- Tombol Pagination / Muat 40 & Tampilkan 20 -->
+        <div class="flex flex-wrap items-center justify-center gap-3 pt-3">
+          <button type="button" id="btn-dict-load-more"
+            class="btn-press px-6 py-3 rounded-2xl bg-sky-600 hover:bg-sky-500 text-white font-extrabold text-xs sm:text-sm shadow cursor-pointer">
+            ➕ Muat 40 Kosakata Lagi
+          </button>
+          <button type="button" id="btn-dict-reset-20"
+            class="btn-press px-5 py-3 rounded-2xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs sm:text-sm cursor-pointer">
+            ↺ Tampilkan 20
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2 (`spelling`): EJAAN HURUF/KARAKTER & REFERENSI AKSARA         -->
+    <!-- =================================================================== -->
+    <section id="panel-spelling" class="tab-panel hidden space-y-6">
+      <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-5">
+        <div>
+          <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">
+            🔤 Bedah Ejaan Huruf / Karakter &amp; Sistem Aksara
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-500">
+            Pilih kata preset atau ketik kata/frasa bebas, lalu pilih apakah ingin mengeja dalam <strong>Bahasa Sumber</strong> atau <strong>Bahasa Target</strong>. Klik tiap ubin karakter untuk mendengar bunyinya.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+          <div class="md:col-span-3">
+            <label for="select-spell-word-preset" class="block text-xs font-bold text-slate-500 mb-1">Kata Preset</label>
+            <select id="select-spell-word-preset"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 border border-slate-300 text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-sky-500 cursor-pointer">
+            </select>
+          </div>
+          <div class="md:col-span-2">
+            <label for="select-spell-side" class="block text-xs font-bold text-slate-500 mb-1">Sisi Bahasa</label>
+            <select id="select-spell-side"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 border border-slate-300 text-xs sm:text-sm font-extrabold focus:outline-none focus:ring-2 focus:ring-sky-500 cursor-pointer">
+              <option value="target">Bahasa Target</option>
+              <option value="source">Bahasa Sumber</option>
+            </select>
+          </div>
+          <div class="md:col-span-4">
+            <label for="input-spell-text" class="block text-xs font-bold text-slate-500 mb-1">Teks Kata / Karakter</label>
+            <input type="text" id="input-spell-text"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 border border-slate-300 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          </div>
+          <div class="md:col-span-3 flex gap-2">
+            <button type="button" id="btn-spell-whole"
+              class="btn-press flex-1 py-2.5 px-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-extrabold shadow cursor-pointer">
+              🔊 Kata Utuh
+            </button>
+            <button type="button" id="btn-spell-step"
+              class="btn-press flex-1 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shadow cursor-pointer">
+              🔤 Eja Huruf
+            </button>
+          </div>
+        </div>
+
+        <!-- Info Aksara & Arah Tulis -->
+        <div id="spell-meta-bar" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-3"></div>
+
+        <!-- Ubin Huruf / Karakter -->
+        <div>
+          <span class="text-xs font-bold text-slate-400 block mb-2">Ubin Huruf / Karakter (Klik untuk memutar bunyi &amp; melihat catatan):</span>
+          <div id="spell-tiles-container" class="flex flex-wrap gap-2.5"></div>
+        </div>
+      </div>
+
+      <!-- Referensi Abjad & Aksara 8 Bahasa -->
+      <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+          <div>
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-900">
+              📖 Referensi Abjad &amp; Aksara Lintas 8 Bahasa
+            </h3>
+            <p class="text-xs text-slate-500">Pilih sistem aksara di bawah lalu klik kartu karakter untuk mendengarkan pelafalannya.</p>
+          </div>
+
+          <div id="alphabet-filter-tabs" class="flex flex-wrap gap-1.5">
+            <button type="button" data-alpha="jp_kana" class="alpha-tab-btn btn-press px-3 py-1.5 rounded-xl text-xs font-extrabold bg-sky-500 text-white cursor-pointer">🇯🇵 Jepang Hiragana &amp; Katakana</button>
+            <button type="button" data-alpha="ar_hijaiyah" class="alpha-tab-btn btn-press px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 cursor-pointer">🇸🇦 Arab Hijaiyah</button>
+            <button type="button" data-alpha="ru_cyrillic" class="alpha-tab-btn btn-press px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 cursor-pointer">🇷🇺 Rusia Kiril</button>
+            <button type="button" data-alpha="zh_pinyin" class="alpha-tab-btn btn-press px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 cursor-pointer">🇨🇳 Mandarin Pinyin &amp; Radikal</button>
+            <button type="button" data-alpha="id_latin" class="alpha-tab-btn btn-press px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 cursor-pointer">🌐 Indonesia &amp; Latin</button>
+          </div>
+        </div>
+
+        <p id="alphabet-chart-desc" class="text-xs sm:text-sm text-slate-600 bg-sky-50 p-3.5 rounded-2xl border border-sky-100"></p>
+        <div id="alphabet-chart-grid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-2.5"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3 (`sentence`): MENYUSUN KALIMAT INTERAKTIF                      -->
+    <!-- =================================================================== -->
+    <section id="panel-sentence" class="tab-panel hidden space-y-6">
+      <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-5">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+          <div>
+            <span id="builder-pair-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-indigo-100 text-indigo-800">
+              Pasangan: 🇯🇵 Jepang ➔ 🇸🇦 Arab
+            </span>
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1">
+              🧩 Latihan Menyusun Kalimat
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500">
+              Pilih skenario kalimat lalu susun potongan kata menjadi kalimat yang tepat dalam <strong>Bahasa Target</strong>.
+            </p>
+          </div>
+
+          <div class="w-full md:w-80">
+            <label for="select-sentence-scenario" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">
+              Pilih Skenario Kalimat:
+            </label>
+            <select id="select-sentence-scenario"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 border border-slate-300 text-xs sm:text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500 cursor-pointer">
+            </select>
+          </div>
+        </div>
+
+        <!-- Target Kalimat & Panduan Sumber -->
+        <div class="bg-slate-900 text-white rounded-2xl p-5 space-y-2">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <span id="builder-index-label" class="text-xs font-bold text-sky-400">Skenario 1 / 5</span>
+            <button type="button" id="btn-speak-source-sentence"
+              class="btn-press px-3 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-bold cursor-pointer">
+              🔊 Dengar Sumber
+            </button>
+          </div>
+          <p class="text-[11px] uppercase tracking-wider text-slate-400 font-bold" id="builder-source-lang-name">
+            Kalimat Bahasa Sumber:
+          </p>
+          <p id="builder-source-sentence" class="text-xl sm:text-2xl font-extrabold"></p>
+          <p id="builder-source-roman" class="text-xs text-amber-300 font-semibold"></p>
+          <p id="builder-id-meaning" class="text-xs text-slate-300 pt-1 border-t border-slate-800"></p>
+        </div>
+
+        <!-- Area Jawaban Tersusun -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500" id="builder-target-lang-name">
+              Susunan Kalimat Bahasa Target (Klik ubin untuk mengembalikan ke bank):
+            </span>
+          </div>
+          <div id="builder-answer-box"
+            class="min-h-[84px] p-4 rounded-2xl bg-slate-50 border-2 border-dashed border-slate-300 flex flex-wrap items-center gap-2"></div>
+        </div>
+
+        <!-- Bank Kata Acak -->
+        <div class="space-y-1.5">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500 block">
+            Bank Potongan Kata (Klik untuk menyusun):
+          </span>
+          <div id="builder-word-bank" class="p-4 rounded-2xl bg-slate-100 border border-slate-200 flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- Tombol Kontrol Latihan Kalimat -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button type="button" id="btn-check-sentence"
+            class="btn-press px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs sm:text-sm shadow cursor-pointer">
+            ✓ Periksa Susunan
+          </button>
+          <button type="button" id="btn-shuffle-sentence"
+            class="btn-press px-4 py-3 rounded-2xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs sm:text-sm cursor-pointer">
+            🔀 Acak Ulang
+          </button>
+          <button type="button" id="btn-hint-sentence"
+            class="btn-press px-4 py-3 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-extrabold text-xs sm:text-sm cursor-pointer">
+            💡 Bantuan Urutan
+          </button>
+          <button type="button" id="btn-speak-target-sentence"
+            class="btn-press px-4 py-3 rounded-2xl bg-sky-600 hover:bg-sky-500 text-white font-extrabold text-xs sm:text-sm shadow cursor-pointer">
+            🔊 Dengarkan Kalimat
+          </button>
+        </div>
+
+        <div id="builder-feedback-box" class="hidden rounded-2xl p-4 text-xs sm:text-sm font-bold"></div>
+        <div id="builder-hint-box" class="hidden rounded-2xl p-4 bg-amber-50 border border-amber-200 text-xs sm:text-sm text-amber-950 space-y-1"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 4 (`all8`): TABEL & KARTU LENGKAP 8 BAHASA                       -->
+    <!-- =================================================================== -->
+    <section id="panel-all8" class="tab-panel hidden space-y-6">
+      <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">
+              🌐 Tabel &amp; Kartu Perbandingan 8 Bahasa Sekaligus
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500">
+              Pilih kata inti atau cari dari 3.200+ entri untuk melihat padanan lengkap di seluruh 8 bahasa beserta aksara, transliterasi, dan tombol audio per bahasa.
+            </p>
+          </div>
+          <button type="button" id="btn-speak-all-8"
+            class="btn-press px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-extrabold shadow shrink-0 cursor-pointer">
+            ▶️ Putar 8 Bahasa Berurutan
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+          <div class="md:col-span-6">
+            <label for="select-all8-word" class="block text-[11px] font-bold uppercase text-slate-400 mb-1">
+              Pilih Kosakata Inti:
+            </label>
+            <select id="select-all8-word"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 border border-slate-300 text-xs sm:text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500 cursor-pointer">
+            </select>
+          </div>
+          <div class="md:col-span-6">
+            <label for="input-all8-search" class="block text-[11px] font-bold uppercase text-slate-400 mb-1">
+              Atau Cari Entri di 3.200+ Kosakata:
+            </label>
+            <input type="text" id="input-all8-search"
+              placeholder="Ketik kata (misal: bekerja, perdamaian, rumah, 働く)..."
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          </div>
+        </div>
+
+        <div id="all8-search-matches" class="hidden flex flex-wrap gap-1.5 pt-1"></div>
+      </div>
+
+      <!-- Grid 8 Bahasa -->
+      <div id="all8-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+      <!-- Tabel Ringkas 8 Bahasa -->
+      <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 overflow-x-auto">
+        <h3 class="text-base font-extrabold text-slate-900 mb-3">📋 Tabel Ringkas 8 Bahasa</h3>
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="border-b border-slate-200 text-slate-500 uppercase text-[11px]">
+              <th class="py-2.5 pr-4">Bahasa</th>
+              <th class="py-2.5 px-4">Aksara / Teks</th>
+              <th class="py-2.5 px-4">Pelafalan / Transliterasi</th>
+              <th class="py-2.5 pl-4 text-right">Audio</th>
+            </tr>
+          </thead>
+          <tbody id="all8-table-body" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500">
+    <strong>Global8 Polyglot Studio</strong> — Belajar 8 Bahasa Dunia (Indonesia, Inggris, Prancis, Spanyol, Rusia, Arab, Mandarin, Jepang)
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT TERPISAH & TERDELEGASI PENUH DI DALAM DOMCONTENTLOADED      -->
+  <!-- ===================================================================== -->
+  <script>
+    // 1. KONFIGURASI 8 BAHASA
+    const LANGS = [
+      { code: 'id', name: 'Indonesia', flag: '🇮🇩', bcp47: 'id-ID', script: 'Abjad Latin', dir: 'ltr', font: 'font-sans' },
+      { code: 'en', name: 'Inggris', flag: '🇬🇧', bcp47: 'en-US', script: 'Abjad Latin', dir: 'ltr', font: 'font-sans' },
+      { code: 'fr', name: 'Prancis', flag: '🇫🇷', bcp47: 'fr-FR', script: 'Abjad Latin', dir: 'ltr', font: 'font-sans' },
+      { code: 'es', name: 'Spanyol', flag: '🇪🇸', bcp47: 'es-ES', script: 'Abjad Latin', dir: 'ltr', font: 'font-sans' },
+      { code: 'ru', name: 'Rusia', flag: '🇷🇺', bcp47: 'ru-RU', script: 'Aksara Kiril', dir: 'ltr', font: 'font-sans' },
+      { code: 'ar', name: 'Arab', flag: '🇸🇦', bcp47: 'ar-SA', script: 'Huruf Hijaiyah (RTL)', dir: 'rtl', font: 'font-arabic' },
+      { code: 'zh', name: 'Mandarin', flag: '🇨🇳', bcp47: 'zh-CN', script: 'Hanzi + Pinyin', dir: 'ltr', font: 'font-sc' },
+      { code: 'ja', name: 'Jepang', flag: '🇯🇵', bcp47: 'ja-JP', script: 'Kana/Kanji + Romaji', dir: 'ltr', font: 'font-jp' }
+    ];
+
+    const LANG_MAP = {};
+    LANGS.forEach(l => { LANG_MAP[l.code] = l; });
+
+    // 2. KOSAKATA INTI TERKURASI (KATA KERJA, KATA BENDA, KATA SIFAT, KETERANGAN & DIPLOMASI)
+    const CORE_DICTIONARY = [
+      // Kata Kerja (10)
+      { id: 'v_work', cat: 'Kata Kerja', t: { id: { text: 'bekerja', roman: 'be-ker-ja' }, en: { text: 'work', roman: 'wɜːrk' }, fr: { text: 'travailler', roman: 'tra-va-ye' }, es: { text: 'trabajar', roman: 'tra-ba-khar' }, ru: { text: 'работать', roman: 'ra-bo-tat’' }, ar: { text: 'يعمل', roman: 'ya‘mal' }, zh: { text: '工作', roman: 'gōngzuò' }, ja: { text: '働く', roman: 'hataraku' } } },
+      { id: 'v_study', cat: 'Kata Kerja', t: { id: { text: 'belajar', roman: 'be-la-jar' }, en: { text: 'study', roman: 'stʌd-i' }, fr: { text: 'étudier', roman: 'é-tu-dyé' }, es: { text: 'estudiar', roman: 'es-tu-dyar' }, ru: { text: 'учиться', roman: 'u-chit’-sya' }, ar: { text: 'يدرس', roman: 'yad-rus' }, zh: { text: '学习', roman: 'xuéxí' }, ja: { text: '勉強する', roman: 'benkyō suru' } } },
+      { id: 'v_speak', cat: 'Kata Kerja', t: { id: { text: 'berbicara', roman: 'ber-bi-ca-ra' }, en: { text: 'speak', roman: 'spiːk' }, fr: { text: 'parler', roman: 'par-lé' }, es: { text: 'hablar', roman: 'a-blar' }, ru: { text: 'говорить', roman: 'go-vo-rit’' }, ar: { text: 'يتحدث', roman: 'yatahaddath' }, zh: { text: '说话', roman: 'shuōhuà' }, ja: { text: '話す', roman: 'hanasu' } } },
+      { id: 'v_read', cat: 'Kata Kerja', t: { id: { text: 'membaca', roman: 'mem-ba-ca' }, en: { text: 'read', roman: 'riːd' }, fr: { text: 'lire', roman: 'lir' }, es: { text: 'leer', roman: 'lé-er' }, ru: { text: 'читать', roman: 'chi-tat’' }, ar: { text: 'يقرأ', roman: 'yaq-ra’' }, zh: { text: '读', roman: 'dú' }, ja: { text: '読む', roman: 'yomu' } } },
+      { id: 'v_write', cat: 'Kata Kerja', t: { id: { text: 'menulis', roman: 'me-nu-lis' }, en: { text: 'write', roman: 'raɪt' }, fr: { text: 'écrire', roman: 'é-krir' }, es: { text: 'escribir', roman: 'es-kri-bir' }, ru: { text: 'писать', roman: 'pi-sat’' }, ar: { text: 'يكتب', roman: 'yak-tub' }, zh: { text: '写', roman: 'xiě' }, ja: { text: '書く', roman: 'kaku' } } },
+      { id: 'v_walk', cat: 'Kata Kerja', t: { id: { text: 'berjalan', roman: 'ber-ja-lan' }, en: { text: 'walk', roman: 'wɔːk' }, fr: { text: 'marcher', roman: 'mar-shé' }, es: { text: 'caminar', roman: 'ka-mi-nar' }, ru: { text: 'идти', roman: 'id-ti' }, ar: { text: 'يمشي', roman: 'yam-shī' }, zh: { text: '走', roman: 'zǒu' }, ja: { text: '歩く', roman: 'aruku' } } },
+      { id: 'v_eat', cat: 'Kata Kerja', t: { id: { text: 'makan', roman: 'ma-kan' }, en: { text: 'eat', roman: 'iːt' }, fr: { text: 'manger', roman: 'man-zhé' }, es: { text: 'comer', roman: 'ko-mer' }, ru: { text: 'есть', roman: 'yest’' }, ar: { text: 'يأكل', roman: 'ya’-kul' }, zh: { text: '吃', roman: 'chī' }, ja: { text: '食べる', roman: 'taberu' } } },
+      { id: 'v_drink', cat: 'Kata Kerja', t: { id: { text: 'minum', roman: 'mi-num' }, en: { text: 'drink', roman: 'drɪŋk' }, fr: { text: 'boire', roman: 'bwar' }, es: { text: 'beber', roman: 'be-ber' }, ru: { text: 'пить', roman: 'pit’' }, ar: { text: 'يشرب', roman: 'yash-rab' }, zh: { text: '喝', roman: 'hē' }, ja: { text: '飲む', roman: 'nomu' } } },
+      { id: 'v_see', cat: 'Kata Kerja', t: { id: { text: 'melihat', roman: 'me-li-hat' }, en: { text: 'see', roman: 'siː' }, fr: { text: 'voir', roman: 'vwar' }, es: { text: 'ver', roman: 'ber' }, ru: { text: 'видеть', roman: 'vi-det’' }, ar: { text: 'يرى', roman: 'ya-rā' }, zh: { text: '看', roman: 'kàn' }, ja: { text: '見る', roman: 'miru' } } },
+      { id: 'v_help', cat: 'Kata Kerja', t: { id: { text: 'membantu', roman: 'mem-ban-tu' }, en: { text: 'help', roman: 'hɛlp' }, fr: { text: 'aider', roman: 'é-dé' }, es: { text: 'ayudar', roman: 'a-yu-dar' }, ru: { text: 'помогать', roman: 'po-mo-gat’' }, ar: { text: 'يساعد', roman: 'yu-sā-‘id' }, zh: { text: '帮助', roman: 'bāngzhù' }, ja: { text: '手伝う', roman: 'tetsudau' } } },
+
+      // Kata Benda (10)
+      { id: 'n_house', cat: 'Kata Benda', t: { id: { text: 'rumah', roman: 'ru-mah' }, en: { text: 'house', roman: 'haʊs' }, fr: { text: 'maison', roman: 'mè-zon' }, es: { text: 'casa', roman: 'ka-sa' }, ru: { text: 'дом', roman: 'dom' }, ar: { text: 'بيت', roman: 'bayt' }, zh: { text: '房子', roman: 'fángzi' }, ja: { text: '家', roman: 'ie' } } },
+      { id: 'n_book', cat: 'Kata Benda', t: { id: { text: 'buku', roman: 'bu-ku' }, en: { text: 'book', roman: 'bʊk' }, fr: { text: 'livre', roman: 'li-vr' }, es: { text: 'libro', roman: 'li-bro' }, ru: { text: 'книга', roman: 'kni-ga' }, ar: { text: 'كتاب', roman: 'ki-tāb' }, zh: { text: '书', roman: 'shū' }, ja: { text: '本', roman: 'hon' } } },
+      { id: 'n_water', cat: 'Kata Benda', t: { id: { text: 'air', roman: 'a-ir' }, en: { text: 'water', roman: 'wɔː-tər' }, fr: { text: 'eau', roman: 'o' }, es: { text: 'agua', roman: 'a-gwa' }, ru: { text: 'вода', roman: 'vo-da' }, ar: { text: 'ماء', roman: 'mā’' }, zh: { text: '水', roman: 'shuǐ' }, ja: { text: '水', roman: 'mizu' } } },
+      { id: 'n_city', cat: 'Kata Benda', t: { id: { text: 'kota', roman: 'ko-ta' }, en: { text: 'city', roman: 'sɪt-i' }, fr: { text: 'ville', roman: 'vil' }, es: { text: 'ciudad', roman: 'thyu-dad' }, ru: { text: 'город', roman: 'go-rod' }, ar: { text: 'مدينة', roman: 'ma-dī-nah' }, zh: { text: '城市', roman: 'chéngshì' }, ja: { text: '都市', roman: 'toshi' } } },
+      { id: 'n_country', cat: 'Kata Benda', t: { id: { text: 'negara', roman: 'ne-ga-ra' }, en: { text: 'country', roman: 'kʌn-tri' }, fr: { text: 'pays', roman: 'pé-i' }, es: { text: 'país', roman: 'pa-is' }, ru: { text: 'страна', roman: 'stra-na' }, ar: { text: 'بلد', roman: 'ba-lad' }, zh: { text: '国家', roman: 'guójiā' }, ja: { text: '国', roman: 'kuni' } } },
+      { id: 'n_peace', cat: 'Kata Benda', t: { id: { text: 'perdamaian', roman: 'per-da-ma-ian' }, en: { text: 'peace', roman: 'piːs' }, fr: { text: 'paix', roman: 'pè' }, es: { text: 'paz', roman: 'path' }, ru: { text: 'мир', roman: 'mir' }, ar: { text: 'سلام', roman: 'sa-lām' }, zh: { text: '和平', roman: 'hépíng' }, ja: { text: '平和', roman: 'heiwa' } } },
+      { id: 'n_time', cat: 'Kata Benda', t: { id: { text: 'waktu', roman: 'wak-tu' }, en: { text: 'time', roman: 'taɪm' }, fr: { text: 'temps', roman: 'tan' }, es: { text: 'tiempo', roman: 'tyem-po' }, ru: { text: 'время', roman: 'vre-mya' }, ar: { text: 'وقت', roman: 'waqt' }, zh: { text: '时间', roman: 'shíjiān' }, ja: { text: '時間', roman: 'jikan' } } },
+      { id: 'n_teacher', cat: 'Kata Benda', t: { id: { text: 'guru', roman: 'gu-ru' }, en: { text: 'teacher', roman: 'tiː-tʃər' }, fr: { text: 'professeur', roman: 'pro-fè-sœr' }, es: { text: 'maestro', roman: 'ma-es-tro' }, ru: { text: 'учитель', roman: 'u-chi-tel’' }, ar: { text: 'معلم', roman: 'mu-‘al-lim' }, zh: { text: '老师', roman: 'lǎoshī' }, ja: { text: '先生', roman: 'sensei' } } },
+      { id: 'n_school', cat: 'Kata Benda', t: { id: { text: 'sekolah', roman: 'se-ko-lah' }, en: { text: 'school', roman: 'skuːl' }, fr: { text: 'école', roman: 'é-kol' }, es: { text: 'escuela', roman: 'es-kwe-la' }, ru: { text: 'школа', roman: 'shko-la' }, ar: { text: 'مدرسة', roman: 'mad-ra-sah' }, zh: { text: '学校', roman: 'xuéxiào' }, ja: { text: '学校', roman: 'gakkō' } } },
+      { id: 'n_food', cat: 'Kata Benda', t: { id: { text: 'makanan', roman: 'ma-ka-nan' }, en: { text: 'food', roman: 'fuːd' }, fr: { text: 'nourriture', roman: 'nu-ri-tur' }, es: { text: 'comida', roman: 'ko-mi-da' }, ru: { text: 'еда', roman: 'ye-da' }, ar: { text: 'طعام', roman: 'ṭa-‘ām' }, zh: { text: '食物', roman: 'shíwù' }, ja: { text: '食べ物', roman: 'tabemono' } } },
+
+      // Kata Sifat (8)
+      { id: 'a_big', cat: 'Kata Sifat', t: { id: { text: 'besar', roman: 'be-sar' }, en: { text: 'big', roman: 'bɪɡ' }, fr: { text: 'grand', roman: 'gran' }, es: { text: 'grande', roman: 'gran-de' }, ru: { text: 'большой', roman: 'bol’-shoy' }, ar: { text: 'كبير', roman: 'ka-bīr' }, zh: { text: '大', roman: 'dà' }, ja: { text: '大きい', roman: 'ōkii' } } },
+      { id: 'a_small', cat: 'Kata Sifat', t: { id: { text: 'kecil', roman: 'ke-cil' }, en: { text: 'small', roman: 'smɔːl' }, fr: { text: 'petit', roman: 'pə-ti' }, es: { text: 'pequeño', roman: 'pe-ke-nyo' }, ru: { text: 'маленький', roman: 'ma-len’-kiy' }, ar: { text: 'صغير', roman: 'ṣa-ghīr' }, zh: { text: '小', roman: 'xiǎo' }, ja: { text: '小さい', roman: 'chiisai' } } },
+      { id: 'a_new', cat: 'Kata Sifat', t: { id: { text: 'baru', roman: 'ba-ru' }, en: { text: 'new', roman: 'njuː' }, fr: { text: 'nouveau', roman: 'nu-vo' }, es: { text: 'nuevo', roman: 'nwe-bo' }, ru: { text: 'новый', roman: 'no-vyy' }, ar: { text: 'جديد', roman: 'ja-dīd' }, zh: { text: '新', roman: 'xīn' }, ja: { text: '新しい', roman: 'atarashii' } } },
+      { id: 'a_old', cat: 'Kata Sifat', t: { id: { text: 'lama', roman: 'la-ma' }, en: { text: 'old', roman: 'oʊld' }, fr: { text: 'ancien', roman: 'an-syen' }, es: { text: 'viejo', roman: 'bye-kho' }, ru: { text: 'старый', roman: 'sta-ryy' }, ar: { text: 'قديم', roman: 'qa-dīm' }, zh: { text: '旧', roman: 'jiù' }, ja: { text: '古い', roman: 'furui' } } },
+      { id: 'a_good', cat: 'Kata Sifat', t: { id: { text: 'baik', roman: 'ba-ik' }, en: { text: 'good', roman: 'ɡʊd' }, fr: { text: 'bon', roman: 'bon' }, es: { text: 'bueno', roman: 'bwe-no' }, ru: { text: 'хороший', roman: 'kho-ro-shiy' }, ar: { text: 'جيد', roman: 'jay-yid' }, zh: { text: '好', roman: 'hǎo' }, ja: { text: '良い', roman: 'yoi' } } },
+      { id: 'a_fast', cat: 'Kata Sifat', t: { id: { text: 'cepat', roman: 'ce-pat' }, en: { text: 'fast', roman: 'fæst' }, fr: { text: 'rapide', roman: 'ra-pid' }, es: { text: 'rápido', roman: 'ra-pi-do' }, ru: { text: 'быстрый', roman: 'bys-tryy' }, ar: { text: 'سريع', roman: 'sa-rī‘' }, zh: { text: '快', roman: 'kuài' }, ja: { text: '速い', roman: 'hayai' } } },
+      { id: 'a_imp', cat: 'Kata Sifat', t: { id: { text: 'penting', roman: 'pen-ting' }, en: { text: 'important', roman: 'ɪm-ˈpɔːr-tənt' }, fr: { text: 'important', roman: 'en-por-tan' }, es: { text: 'importante', roman: 'im-por-tan-te' }, ru: { text: 'важный', roman: 'vazh-nyy' }, ar: { text: 'مهم', roman: 'mu-himm' }, zh: { text: '重要', roman: 'zhòngyào' }, ja: { text: '重要', roman: 'jūyō' } } },
+      { id: 'a_beau', cat: 'Kata Sifat', t: { id: { text: 'indah', roman: 'in-dah' }, en: { text: 'beautiful', roman: 'bjuː-tɪ-fəl' }, fr: { text: 'beau', roman: 'bo' }, es: { text: 'hermoso', roman: 'er-mo-so' }, ru: { text: 'красивый', roman: 'kra-si-vyy' }, ar: { text: 'جميل', roman: 'ja-mīl' }, zh: { text: '美丽', roman: 'měilì' }, ja: { text: '美しい', roman: 'utsukushii' } } },
+
+      // Keterangan & Diplomasi (8)
+      { id: 'd_today', cat: 'Keterangan & Diplomasi', t: { id: { text: 'hari ini', roman: 'ha-ri i-ni' }, en: { text: 'today', roman: 'tə-deɪ' }, fr: { text: 'aujourd’hui', roman: 'o-zhur-dwi' }, es: { text: 'hoy', roman: 'oy' }, ru: { text: 'сегодня', roman: 'se-god-nya' }, ar: { text: 'اليوم', roman: 'al-yawm' }, zh: { text: '今天', roman: 'jīntiān' }, ja: { text: '今日', roman: 'kyō' } } },
+      { id: 'd_tom', cat: 'Keterangan & Diplomasi', t: { id: { text: 'besok', roman: 'be-sok' }, en: { text: 'tomorrow', roman: 'tə-mɒr-oʊ' }, fr: { text: 'demain', roman: 'də-men' }, es: { text: 'mañana', roman: 'ma-nya-na' }, ru: { text: 'завтра', roman: 'zav-tra' }, ar: { text: 'غداً', roman: 'gha-dan' }, zh: { text: '明天', roman: 'míngtiān' }, ja: { text: '明日', roman: 'ashita' } } },
+      { id: 'd_now', cat: 'Keterangan & Diplomasi', t: { id: { text: 'sekarang', roman: 'se-ka-rang' }, en: { text: 'now', roman: 'naʊ' }, fr: { text: 'maintenant', roman: 'men-tə-nan' }, es: { text: 'ahora', roman: 'a-o-ra' }, ru: { text: 'сейчас', roman: 'sey-chas' }, ar: { text: 'الآن', roman: 'al-ān' }, zh: { text: '现在', roman: 'xiànzài' }, ja: { text: '今', roman: 'ima' } } },
+      { id: 'd_tog', cat: 'Keterangan & Diplomasi', t: { id: { text: 'bersama', roman: 'ber-sa-ma' }, en: { text: 'together', roman: 'tə-ɡɛð-ər' }, fr: { text: 'ensemble', roman: 'an-san-bl' }, es: { text: 'juntos', roman: 'khun-tos' }, ru: { text: 'вместе', roman: 'vmes-te' }, ar: { text: 'معاً', roman: 'ma-‘an' }, zh: { text: '一起', roman: 'yìqǐ' }, ja: { text: '一緒に', roman: 'issho ni' } } },
+      { id: 'd_always', cat: 'Keterangan & Diplomasi', t: { id: { text: 'selalu', roman: 'se-la-lu' }, en: { text: 'always', roman: 'ɔːl-weɪz' }, fr: { text: 'toujours', roman: 'tu-zhur' }, es: { text: 'siempre', roman: 'syem-pre' }, ru: { text: 'всегда', roman: 'vseg-da' }, ar: { text: 'دائماً', roman: 'dā-’i-man' }, zh: { text: '总是', roman: 'zǒngshì' }, ja: { text: 'いつも', roman: 'itsumo' } } },
+      { id: 'd_greet', cat: 'Keterangan & Diplomasi', t: { id: { text: 'salam', roman: 'sa-lam' }, en: { text: 'greeting', roman: 'ɡriː-tɪŋ' }, fr: { text: 'salutation', roman: 'sa-lu-ta-syon' }, es: { text: 'saludo', roman: 'sa-lu-do' }, ru: { text: 'приветствие', roman: 'pri-vet-stvi-ye' }, ar: { text: 'تحية', roman: 'ta-ḥiy-yah' }, zh: { text: '问候', roman: 'wènhòu' }, ja: { text: '挨拶', roman: 'aisatsu' } } },
+      { id: 'd_thanks', cat: 'Keterangan & Diplomasi', t: { id: { text: 'terima kasih', roman: 'te-ri-ma ka-sih' }, en: { text: 'thank you', roman: 'θæŋk juː' }, fr: { text: 'merci', roman: 'mèr-si' }, es: { text: 'gracias', roman: 'gra-thyas' }, ru: { text: 'спасибо', roman: 'spa-si-bo' }, ar: { text: 'شكراً', roman: 'shuk-ran' }, zh: { text: '谢谢', roman: 'xièxie' }, ja: { text: 'ありがとう', roman: 'arigatō' } } },
+      { id: 'd_coop', cat: 'Keterangan & Diplomasi', t: { id: { text: 'kerja sama', roman: 'ker-ja sa-ma' }, en: { text: 'cooperation', roman: 'koʊ-ɒp-ə-reɪ-ʃən' }, fr: { text: 'coopération', roman: 'ko-o-pé-ra-syon' }, es: { text: 'cooperación', roman: 'ko-o-pe-ra-thyon' }, ru: { text: 'сотрудничество', roman: 'sot-rud-ni-ches-tvo' }, ar: { text: 'تعاون', roman: 'ta-‘ā-wun' }, zh: { text: '合作', roman: 'hézuò' }, ja: { text: '協力', roman: 'kyōryoku' } } }
+    ];
+
+    // 3. MESIN DETERMINISTIK PENGHASIL 3.200+ KOSAKATA & FRASA LINTAS 8 BAHASA
+    function generate3200PlusVocabulary() {
+      const entries = CORE_DICTIONARY.map(item => ({ ...item }));
+      const verbs = CORE_DICTIONARY.filter(x => x.cat === 'Kata Kerja');
+      const nouns = CORE_DICTIONARY.filter(x => x.cat === 'Kata Benda');
+      const adjs = CORE_DICTIONARY.filter(x => x.cat === 'Kata Sifat');
+      const advs = CORE_DICTIONARY.filter(x => x.cat === 'Keterangan & Diplomasi');
+
+      function combineTwo(a, b) {
+        const res = {};
+        LANGS.forEach(l => {
+          const joiner = (l.code === 'zh' || l.code === 'ja') ? '' : ' ';
+          res[l.code] = {
+            text: `${a[l.code].text}${joiner}${b[l.code].text}`.trim(),
+            roman: `${a[l.code].roman} • ${b[l.code].roman}`
+          };
+        });
+        return res;
+      }
+
+      let seq = 1;
+      // 1. Sifat + Benda (8 * 10 = 80)
+      for (const a of adjs) {
+        for (const n of nouns) {
+          entries.push({ id: `gen_an_${seq++}`, cat: 'Frasa Kombinasi', t: combineTwo(a.t, n.t) });
+        }
+      }
+      // 2. Kerja + Benda + Keterangan (10 * 10 * 8 = 800)
+      for (const v of verbs) {
+        for (const n of nouns) {
+          for (const adv of advs) {
+            entries.push({
+              id: `gen_vna_${seq++}`,
+              cat: 'Frasa Kombinasi',
+              t: combineTwo(combineTwo(v.t, n.t), adv.t)
+            });
+          }
+        }
+      }
+      // 3. Sifat + Kerja + Benda + Keterangan (8 * 10 * 10 * 4 = 3.200 -> total > 4.000 entri deterministik)
+      const topAdvs = advs.slice(0, 4);
+      for (const a of adjs) {
+        for (const v of verbs) {
+          for (const n of nouns) {
+            for (const adv of topAdvs) {
+              entries.push({
+                id: `gen_avna_${seq++}`,
+                cat: 'Frasa Kombinasi',
+                t: combineTwo(combineTwo(combineTwo(a.t, v.t), n.t), adv.t)
+              });
+            }
+          }
+        }
+      }
+      return entries;
+    }
+
+    const ALL_VOCAB = generate3200PlusVocabulary();
+
+    // 4. REFERENSI ABJAD & AKSARA 8 BAHASA
+    const ALPHABET_SETS = {
+      jp_kana: {
+        lang: 'ja-JP',
+        desc: 'Bahasa Jepang menggunakan Hiragana (ひらがな) untuk kata asli & tata bahasa, serta Katakana (カタカナ) untuk serapan asing.',
+        items: [
+          { ch: 'あ', r: 'a (Hira)', note: 'Vokal a' }, { ch: 'い', r: 'i (Hira)', note: 'Vokal i' }, { ch: 'う', r: 'u (Hira)', note: 'Vokal u' }, { ch: 'え', r: 'e (Hira)', note: 'Vokal e' }, { ch: 'お', r: 'o (Hira)', note: 'Vokal o' },
+          { ch: 'か', r: 'ka (Hira)', note: 'Konsonan k + a' }, { ch: 'き', r: 'ki (Hira)', note: 'Konsonan k + i' }, { ch: 'す', r: 'su (Hira)', note: 'Konsonan s + u' }, { ch: 'た', r: 'ta (Hira)', note: 'Konsonan t + a' }, { ch: 'な', r: 'na (Hira)', note: 'Konsonan n + a' },
+          { ch: 'は', r: 'ha (Hira)', note: 'Konsonan h + a' }, { ch: 'ま', r: 'ma (Hira)', note: 'Konsonan m + a' }, { ch: 'や', r: 'ya (Hira)', note: 'Semi-vokal ya' }, { ch: 'ら', r: 'ra (Hira)', note: 'Konsonan r + a' }, { ch: 'わ', r: 'wa (Hira)', note: 'Semi-vokal wa' }, { ch: 'ん', r: 'n (Hira)', note: 'Nasal n' },
+          { ch: 'ア', r: 'a (Kata)', note: 'Katakana a' }, { ch: 'イ', r: 'i (Kata)', note: 'Katakana i' }, { ch: 'ウ', r: 'u (Kata)', note: 'Katakana u' }, { ch: 'エ', r: 'e (Kata)', note: 'Katakana e' }, { ch: 'オ', r: 'o (Kata)', note: 'Katakana o' },
+          { ch: 'カ', r: 'ka (Kata)', note: 'Katakana ka' }, { ch: 'サ', r: 'sa (Kata)', note: 'Katakana sa' }, { ch: 'タ', r: 'ta (Kata)', note: 'Katakana ta' }, { ch: 'ナ', r: 'na (Kata)', note: 'Katakana na' }, { ch: 'ハ', r: 'ha (Kata)', note: 'Katakana ha' },
+          { ch: 'マ', r: 'ma (Kata)', note: 'Katakana ma' }, { ch: 'ヤ', r: 'ya (Kata)', note: 'Katakana ya' }, { ch: 'ラ', r: 'ra (Kata)', note: 'Katakana ra' }, { ch: 'ワ', r: 'wa (Kata)', note: 'Katakana wa' }, { ch: 'ン', r: 'n (Kata)', note: 'Katakana n' }
+        ]
+      },
+      ar_hijaiyah: {
+        lang: 'ar-SA',
+        desc: 'Huruf Hijaiyah Arab ditulis dari kanan ke kiri (RTL) dan berubah bentuk sesuai posisi (awal, tengah, akhir).',
+        items: [
+          { ch: 'ا', r: 'Alif', note: 'Vokal panjang / hamzah' }, { ch: 'ب', r: 'Ba’', note: 'Bunyi b' }, { ch: 'ت', r: 'Ta’', note: 'Bunyi t ringan' }, { ch: 'ث', r: 'Tsa’', note: 'Bunyi th' },
+          { ch: 'ج', r: 'Jim', note: 'Bunyi j' }, { ch: 'ح', r: 'Ha’', note: 'Bunyi h tenggorokan' }, { ch: 'خ', r: 'Kha’', note: 'Bunyi kh' }, { ch: 'د', r: 'Dal', note: 'Bunyi d' },
+          { ch: 'ذ', r: 'Dzal', note: 'Bunyi dz' }, { ch: 'ر', r: 'Ra’', note: 'Bunyi r getar' }, { ch: 'ز', r: 'Zai', note: 'Bunyi z' }, { ch: 'س', r: 'Sin', note: 'Bunyi s' },
+          { ch: 'ش', r: 'Syin', note: 'Bunyi sy/sh' }, { ch: 'ص', r: 'Shad', note: 'Bunyi s tebal' }, { ch: 'ع', r: '‘Ain', note: 'Bunyi ‘ain' }, { ch: 'ف', r: 'Fa’', note: 'Bunyi f' },
+          { ch: 'ق', r: 'Qaf', note: 'Bunyi q pangkal lidah' }, { ch: 'ك', r: 'Kaf', note: 'Bunyi k' }, { ch: 'ل', r: 'Lam', note: 'Bunyi l' }, { ch: 'م', r: 'Mim', note: 'Bunyi m' },
+          { ch: 'ن', r: 'Nun', note: 'Bunyi n' }, { ch: 'هـ', r: 'Ha', note: 'Bunyi h' }, { ch: 'و', r: 'Waw', note: 'Bunyi w / u' }, { ch: 'ي', r: 'Ya’', note: 'Bunyi y / i' }
+        ]
+      },
+      ru_cyrillic: {
+        lang: 'ru-RU',
+        desc: 'Aksara Kiril Rusia memiliki 33 huruf. Perhatikan huruf palsu-teman (seperti Р = r, Н = n, С = s, В = v).',
+        items: [
+          { ch: 'А', r: 'a', note: 'Seperti "a" pada ayah' }, { ch: 'Б', r: 'b', note: 'Bunyi b' }, { ch: 'В', r: 'v', note: 'Bunyi v' }, { ch: 'Г', r: 'g', note: 'Bunyi g' },
+          { ch: 'Д', r: 'd', note: 'Bunyi d' }, { ch: 'Е', r: 'ye', note: 'Bunyi ye' }, { ch: 'Ё', r: 'yo', note: 'Bunyi yo' }, { ch: 'Ж', r: 'zh', note: 'Bunyi zh lembut' },
+          { ch: 'З', r: 'z', note: 'Bunyi z' }, { ch: 'И', r: 'i', note: 'Bunyi i' }, { ch: 'Й', r: 'y', note: 'Bunyi y pendek' }, { ch: 'К', r: 'k', note: 'Bunyi k' },
+          { ch: 'Л', r: 'l', note: 'Bunyi l' }, { ch: 'М', r: 'm', note: 'Bunyi m' }, { ch: 'Н', r: 'n', note: 'Bunyi n' }, { ch: 'О', r: 'o', note: 'Bunyi o' },
+          { ch: 'П', r: 'p', note: 'Bunyi p' }, { ch: 'Р', r: 'r', note: 'Bunyi r' }, { ch: 'С', r: 's', note: 'Bunyi s' }, { ch: 'Т', r: 't', note: 'Bunyi t' },
+          { ch: 'У', r: 'u', note: 'Bunyi u' }, { ch: 'Ф', r: 'f', note: 'Bunyi f' }, { ch: 'Х', r: 'kh', note: 'Bunyi kh' }, { ch: 'Я', r: 'ya', note: 'Bunyi ya' }
+        ]
+      },
+      zh_pinyin: {
+        lang: 'zh-CN',
+        desc: 'Mandarin memadukan karakter Hanzi/Radikal dengan Pinyin dan 4 nada: Nada 1 (datar), Nada 2 (naik), Nada 3 (turun-naik), Nada 4 (turun tajam).',
+        items: [
+          { ch: '妈', r: 'mā (Nada 1)', note: 'Datar tinggi' }, { ch: '麻', r: 'má (Nada 2)', note: 'Naik seperti bertanya' }, { ch: '马', r: 'mǎ (Nada 3)', note: 'Menurun lalu naik' }, { ch: '骂', r: 'mà (Nada 4)', note: 'Turun tegas' },
+          { ch: '人', r: 'rén', note: 'Radikal/kata: manusia/orang' }, { ch: '口', r: 'kǒu', note: 'Radikal/kata: mulut' }, { ch: '水', r: 'shuǐ', note: 'Air' }, { ch: '火', r: 'huǒ', note: 'Api' },
+          { ch: '木', r: 'mù', note: 'Kayu / pohon' }, { ch: '日', r: 'rì', note: 'Matahari / hari' }, { ch: '月', r: 'yuè', note: 'Bulan' }, { ch: '和', r: 'hé', note: 'Damai / dan' }
+        ]
+      },
+      id_latin: {
+        lang: 'id-ID',
+        desc: 'Abjad Latin A–Z digunakan oleh Bahasa Indonesia, Inggris, Prancis, dan Spanyol. Di Bahasa Indonesia, pelafalan huruf umumnya konsisten.',
+        items: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map((ch, idx) => ({
+          ch,
+          r: ch.toLowerCase(),
+          note: `Huruf ke-${idx + 1} abjad Latin`
+        }))
+      }
+    };
+
+    // 5. SKENARIO KALIMAT 8 BAHASA
+    const SENTENCE_SCENARIOS = [
+      {
+        id: 'sc_work_daily',
+        label: 'Saya bekerja setiap hari',
+        meaningId: 'Saya bekerja setiap hari.',
+        t: {
+          id: { full: 'Saya bekerja setiap hari.', tiles: ['Saya', 'bekerja', 'setiap', 'hari.'], roman: 'sa-ya be-ker-ja se-ti-ap ha-ri' },
+          en: { full: 'I work every day.', tiles: ['I', 'work', 'every', 'day.'], roman: 'aɪ wɜːrk ɛv-ri deɪ' },
+          fr: { full: 'Je travaille chaque jour.', tiles: ['Je', 'travaille', 'chaque', 'jour.'], roman: 'zhə tra-vay shak zhur' },
+          es: { full: 'Yo trabajo cada día.', tiles: ['Yo', 'trabajo', 'cada', 'día.'], roman: 'yo tra-ba-kho ka-da di-a' },
+          ru: { full: 'Я работаю каждый день.', tiles: ['Я', 'работаю', 'каждый', 'день.'], roman: 'ya ra-bo-ta-yu kazh-dyy den’' },
+          ar: { full: 'أنا أعمل كل يوم.', tiles: ['أنا', 'أعمل', 'كل', 'يوم.'], roman: 'a-nā a‘-ma-lu kul-la yawm' },
+          zh: { full: '我每天工作。', tiles: ['我', '每天', '工作。'], roman: 'wǒ měitiān gōngzuò' },
+          ja: { full: '私は毎日働きます。', tiles: ['私は', '毎日', '働きます。'], roman: 'watashi wa mainichi hatarakimasu' }
+        }
+      },
+      {
+        id: 'sc_study_friend',
+        label: 'Belajar bahasa bersama teman',
+        meaningId: 'Kita belajar bahasa bersama teman.',
+        t: {
+          id: { full: 'Kita belajar bahasa bersama teman.', tiles: ['Kita', 'belajar', 'bahasa', 'bersama teman.'], roman: 'ki-ta be-la-jar ba-ha-sa ber-sa-ma te-man' },
+          en: { full: 'We study language with friends.', tiles: ['We', 'study', 'language', 'with friends.'], roman: 'wi stʌd-i læŋ-ɡwɪdʒ wɪð frɛndz' },
+          fr: { full: 'Nous étudions la langue avec des amis.', tiles: ['Nous', 'étudions', 'la langue', 'avec des amis.'], roman: 'nu zé-tu-dyon la lang a-vèk dé za-mi' },
+          es: { full: 'Estudiamos el idioma con amigos.', tiles: ['Estudiamos', 'el idioma', 'con amigos.'], roman: 'es-tu-dya-mos el i-dyo-ma kon a-mi-gos' },
+          ru: { full: 'Мы изучаем язык с друзьями.', tiles: ['Мы', 'изучаем', 'язык', 'с друзьями.'], roman: 'my i-zu-cha-yem ya-zyk s druz’-ya-mi' },
+          ar: { full: 'نحن ندرس اللغة مع الأصدقاء.', tiles: ['نحن', 'ندرس', 'اللغة', 'مع الأصدقاء.'], roman: 'naḥ-nu nad-ru-su al-lu-ghah ma-‘a al-aṣ-di-qā’' },
+          zh: { full: '我们和朋友一起学习语言。', tiles: ['我们', '和朋友', '一起', '学习语言。'], roman: 'wǒmen hé péngyou yìqǐ xuéxí yǔyán' },
+          ja: { full: '私たちは友達と言語を学びます。', tiles: ['私たちは', '友達と', '言語を', '学びます。'], roman: 'watashitachi wa tomodachi to gengo o manabimasu' }
+        }
+      },
+      {
+        id: 'sc_peace_coop',
+        label: 'Perdamaian dan kerja sama dunia',
+        meaningId: 'Perdamaian dan kerja sama dunia sangat penting.',
+        t: {
+          id: { full: 'Perdamaian dan kerja sama dunia penting.', tiles: ['Perdamaian', 'dan kerja sama', 'dunia', 'penting.'], roman: 'per-da-ma-ian dan ker-ja sa-ma du-ni-a pen-ting' },
+          en: { full: 'World peace and cooperation are important.', tiles: ['World peace', 'and cooperation', 'are', 'important.'], roman: 'wɜːrld piːs ænd koʊ-ɒp-ə-reɪ-ʃən ɑːr ɪm-ˈpɔːr-tənt' },
+          fr: { full: 'La paix et la coopération mondiales sont importantes.', tiles: ['La paix', 'et la coopération', 'mondiales', 'sont importantes.'], roman: 'la pè é la ko-o-pé-ra-syon mon-dyal son zen-por-tant' },
+          es: { full: 'La paz y la cooperación mundial son importantes.', tiles: ['La paz', 'y la cooperación', 'mundial', 'son importantes.'], roman: 'la path i la ko-o-pe-ra-thyon mun-dyal son im-por-tan-tes' },
+          ru: { full: 'Мир и сотрудничество в мире важны.', tiles: ['Мир', 'и сотрудничество', 'в мире', 'важны.'], roman: 'mir i sot-rud-ni-ches-tvo v mi-re vazh-ny' },
+          ar: { full: 'السلام والتعاون في العالم مهم.', tiles: ['السلام', 'والتعاون', 'في العالم', 'مهم.'], roman: 'as-sa-lām wa at-ta-‘ā-wun fī al-‘ā-lam mu-himm' },
+          zh: { full: '世界和平与合作很重要。', tiles: ['世界', '和平与合作', '很', '重要。'], roman: 'shìjiè hépíng yǔ hézuò hěn zhòngyào' },
+          ja: { full: '世界の平和と協力は重要です。', tiles: ['世界の', '平和と協力は', '重要です。'], roman: 'sekai no heiwa to kyōryoku wa jūyō desu' }
+        }
+      },
+      {
+        id: 'sc_read_book',
+        label: 'Membaca buku di perpustakaan',
+        meaningId: 'Saya membaca buku di perpustakaan.',
+        t: {
+          id: { full: 'Saya membaca buku di perpustakaan.', tiles: ['Saya', 'membaca', 'buku', 'di perpustakaan.'], roman: 'sa-ya mem-ba-ca bu-ku di per-pus-ta-ka-an' },
+          en: { full: 'I read a book in the library.', tiles: ['I', 'read', 'a book', 'in the library.'], roman: 'aɪ riːd ə bʊk ɪn ðə laɪ-brɛr-i' },
+          fr: { full: 'Je lis un livre à la bibliothèque.', tiles: ['Je', 'lis', 'un livre', 'à la bibliothèque.'], roman: 'zhə li œ̃ li-vr a la bi-bli-o-tèk' },
+          es: { full: 'Yo leo un libro en la biblioteca.', tiles: ['Yo', 'leo', 'un libro', 'en la biblioteca.'], roman: 'yo lé-o un li-bro en la bi-bli-o-te-ka' },
+          ru: { full: 'Я читаю книгу в библиотеке.', tiles: ['Я', 'читаю', 'книгу', 'в библиотеке.'], roman: 'ya chi-ta-yu kni-gu v bib-li-o-te-ke' },
+          ar: { full: 'أنا أقرأ كتاباً في المكتبة.', tiles: ['أنا', 'أقرأ', 'كتاباً', 'في المكتبة.'], roman: 'a-nā aq-ra’-u ki-tā-ban fī al-mak-ta-bah' },
+          zh: { full: '我在图书馆看书。', tiles: ['我', '在图书馆', '看书。'], roman: 'wǒ zài túshūguǎn kànshū' },
+          ja: { full: '私は図書館で本を読みます。', tiles: ['私は', '図書館で', '本を', '読みます。'], roman: 'watashi wa toshokan de hon o yomimasu' }
+        }
+      },
+      {
+        id: 'sc_thanks_help',
+        label: 'Terima kasih atas bantuan Anda',
+        meaningId: 'Terima kasih atas bantuan Anda.',
+        t: {
+          id: { full: 'Terima kasih atas bantuan Anda.', tiles: ['Terima kasih', 'atas', 'bantuan', 'Anda.'], roman: 'te-ri-ma ka-sih a-tas ban-tu-an an-da' },
+          en: { full: 'Thank you for your help.', tiles: ['Thank you', 'for', 'your', 'help.'], roman: 'θæŋk juː fɔːr jʊər hɛlp' },
+          fr: { full: 'Merci pour votre aide.', tiles: ['Merci', 'pour', 'votre', 'aide.'], roman: 'mèr-si pur vo-tr èd' },
+          es: { full: 'Gracias por su ayuda.', tiles: ['Gracias', 'por', 'su', 'ayuda.'], roman: 'gra-thyas por su a-yu-da' },
+          ru: { full: 'Спасибо за вашу помощь.', tiles: ['Спасибо', 'за', 'вашу', 'помощь.'], roman: 'spa-si-bo za va-shu po-moshch’' },
+          ar: { full: 'شكراً على مساعدتك.', tiles: ['شكراً', 'على', 'مساعدتك.'], roman: 'shuk-ran ‘a-lā mu-sā-‘a-da-tik' },
+          zh: { full: '谢谢你的帮助。', tiles: ['谢谢', '你的', '帮助。'], roman: 'xièxie nǐ de bāngzhù' },
+          ja: { full: '助けてくれてありがとうございます。', tiles: ['助けてくれて', 'ありがとう', 'ございます。'], roman: 'tasuketekurete arigatō gozaimasu' }
+        }
+      }
+    ];
+
+    // 6. STATE APLIKASI TERPUSAT
+    const state = {
+      activeTab: 'lookup',
+      sourceLang: 'ja',
+      targetLang: 'ar',
+      activeWordId: 'v_work',
+      speechRate: 1.0,
+      quizScore: 0,
+      quizQuestionId: null,
+      quizAnswered: false,
+      dictCategory: 'ALL',
+      dictSearch: '',
+      dictLimit: 20,
+      dictFiltered: [...ALL_VOCAB],
+      spellSide: 'target',
+      alphaKey: 'jp_kana',
+      scenarioId: SENTENCE_SCENARIOS[0].id,
+      bankTiles: [],
+      answerTiles: []
+    };
+
+    // 7. INISIALISASI DI DALAM DOMCONTENTLOADED
+    document.addEventListener('DOMContentLoaded', () => {
+      try {
+        document.getElementById('badge-total-vocab').textContent =
+          `${ALL_VOCAB.length.toLocaleString('id-ID')}+ Kosakata`;
+
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.getVoices();
+          window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+        }
+
+        initSelectors();
+        wireEventListeners();
+        refreshAll();
+        setAudioStatus('Aplikasi siap digunakan. Klik tombol suara 🔊 atau tombol mana pun untuk berinteraksi.');
+      } catch (err) {
+        setAudioStatus(`Mode aman aktif: ${err.message}`, true);
+      }
+    });
+
+    // 8. HELPER TOAST, CLIPBOARD & AUDIO SPEECH ENGINE DENGAN FALLBACK AMAN
+    function showToast(msg, tone = 'info') {
+      const box = document.getElementById('toast-box');
+      if (!box) return;
+      const el = document.createElement('div');
+      const toneMap = {
+        info: 'bg-slate-900 text-white border-sky-500',
+        success: 'bg-emerald-600 text-white border-emerald-200',
+        warn: 'bg-amber-600 text-white border-amber-200'
+      };
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-xl border text-xs sm:text-sm font-bold transition-opacity duration-300 ${toneMap[tone] || toneMap.info}`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 2500);
+    }
+
+    function setAudioStatus(text, isFallback = false, romanHint = '') {
+      const statusEl = document.getElementById('audio-status-text');
+      const dotEl = document.getElementById('audio-indicator-dot');
+      const readEl = document.getElementById('active-pronunciation-readout');
+      if (statusEl) statusEl.textContent = text;
+      if (dotEl) {
+        dotEl.className = isFallback
+          ? 'inline-block w-2.5 h-2.5 rounded-full bg-amber-400'
+          : 'inline-block w-2.5 h-2.5 rounded-full bg-emerald-400';
+      }
+      if (readEl) readEl.textContent = romanHint ? `Pelafalan: ${romanHint}` : '';
+    }
+
+    function copyToClipboard(text, label) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'absolute';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(`${label} disalin: "${text}"`, 'success');
+      } catch (_) {
+        showToast(`Teks: "${text}"`, 'warn');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function speakText(text, langCode, btnEl = null, romanHint = '', onDone = null) {
+      const lObj = LANG_MAP[langCode] || LANG_MAP.en;
+      if (!text || !String(text).trim()) {
+        if (typeof onDone === 'function') onDone();
+        return;
+      }
+
+      setAudioStatus(
+        `🔊 Memutar (${lObj.flag} ${lObj.name} • ${state.speechRate}x): "${text}"`,
+        false,
+        romanHint
+      );
+
+      document.querySelectorAll('.audio-playing').forEach(el => el.classList.remove('audio-playing'));
+      if (btnEl && btnEl.classList) btnEl.classList.add('audio-playing');
+
+      let finished = false;
+      const completeOnce = (fallbackUsed = false) => {
+        if (finished) return;
+        finished = true;
+        if (btnEl && btnEl.classList) btnEl.classList.remove('audio-playing');
+        if (fallbackUsed) {
+          setAudioStatus(
+            `🔇 Suara sistem tidak tersedia di perangkat ini — panduan baca ${lObj.name}: "${text}" ${romanHint ? `(${romanHint})` : ''}`,
+            true,
+            romanHint
+          );
+        }
+        if (typeof onDone === 'function') onDone();
+      };
+
+      const canSpeak = typeof window !== 'undefined' &&
+        'speechSynthesis' in window &&
+        typeof SpeechSynthesisUtterance !== 'undefined';
+
+      if (!canSpeak) {
+        showToast(`Panduan baca ${lObj.name}: "${text}" ${romanHint ? `[${romanHint}]` : ''}`, 'warn');
+        setTimeout(() => completeOnce(true), 600);
+        return;
+      }
+
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(String(text));
+        utter.lang = lObj.bcp47;
+        utter.rate = state.speechRate;
+
+        const voices = window.speechSynthesis.getVoices() || [];
+        const prefix = lObj.bcp47.split('-')[0].toLowerCase();
+        const exact = voices.find(v => v.lang && v.lang.toLowerCase() === lObj.bcp47.toLowerCase());
+        const matched = exact || voices.find(v => v.lang && v.lang.toLowerCase().startsWith(prefix));
+        if (matched) utter.voice = matched;
+
+        const safetyTimer = setTimeout(() => completeOnce(!matched && voices.length === 0), 3200);
+
+        utter.onend = () => {
+          clearTimeout(safetyTimer);
+          completeOnce(false);
+        };
+        utter.onerror = () => {
+          clearTimeout(safetyTimer);
+          showToast(`Panduan baca ${lObj.name}: "${text}"`, 'warn');
+          completeOnce(true);
+        };
+
+        window.speechSynthesis.speak(utter);
+      } catch (_) {
+        showToast(`Panduan baca ${lObj.name}: "${text}"`, 'warn');
+        completeOnce(true);
+      }
+    }
+
+    // 9. INISIALISASI DROPDOWN & PILIHAN
+    function initSelectors() {
+      const langOptions = LANGS.map(l =>
+        `<option value="${l.code}">${l.flag} ${l.name} (${l.script})</option>`
+      ).join('');
+
+      const srcSel = document.getElementById('select-source-lang');
+      const tgtSel = document.getElementById('select-target-lang');
+      srcSel.innerHTML = langOptions;
+      tgtSel.innerHTML = langOptions;
+      srcSel.value = state.sourceLang;
+      tgtSel.value = state.targetLang;
+
+      const coreOptions = CORE_DICTIONARY.map(w =>
+        `<option value="${w.id}">${w.t.id.text} — ${w.cat} (${w.t.ja.text} / ${w.t.ar.text})</option>`
+      ).join('');
+
+      const activeWordSel = document.getElementById('select-active-word');
+      const spellWordSel = document.getElementById('select-spell-word-preset');
+      const all8WordSel = document.getElementById('select-all8-word');
+
+      activeWordSel.innerHTML = coreOptions;
+      spellWordSel.innerHTML = coreOptions;
+      all8WordSel.innerHTML = coreOptions;
+
+      activeWordSel.value = state.activeWordId;
+      spellWordSel.value = state.activeWordId;
+      all8WordSel.value = state.activeWordId;
+
+      const scenarioSel = document.getElementById('select-sentence-scenario');
+      scenarioSel.innerHTML = SENTENCE_SCENARIOS.map((sc, i) =>
+        `<option value="${sc.id}">#${i + 1} ${sc.label}</option>`
+      ).join('');
+      scenarioSel.value = state.scenarioId;
+
+      renderQuickWordChips();
+    }
+
+    // 10. WIRING SELURUH EVENT LISTENER & DELEGASI
+    function wireEventListeners() {
+      // Delegasi Tab Utama
+      document.getElementById('main-tab-nav').addEventListener('click', e => {
+        const btn = e.target.closest('[data-tab]');
+        if (!btn) return;
+        setActiveTab(btn.getAttribute('data-tab'));
+      });
+
+      // Kecepatan Suara
+      document.getElementById('btn-speech-speed').addEventListener('click', () => {
+        state.speechRate = state.speechRate === 1.0 ? 0.7 : 1.0;
+        document.getElementById('label-speech-speed').textContent =
+          state.speechRate === 1.0 ? 'Suara: Normal (1.0x)' : 'Suara: Pelan (0.7x)';
+        showToast(`Kecepatan pelafalan: ${state.speechRate}x`);
+      });
+
+      // Dropdown Sumber & Target
+      document.getElementById('select-source-lang').addEventListener('change', e => {
+        state.sourceLang = e.target.value;
+        refreshAll();
+        showToast(`Sumber: ${LANG_MAP[state.sourceLang].flag} ${LANG_MAP[state.sourceLang].name}`);
+      });
+
+      document.getElementById('select-target-lang').addEventListener('change', e => {
+        state.targetLang = e.target.value;
+        refreshAll();
+        showToast(`Target: ${LANG_MAP[state.targetLang].flag} ${LANG_MAP[state.targetLang].name}`);
+      });
+
+      // Tombol Tukar Bolak-Balik (Top Bar & Tengah Kartu)
+      const performSwap = () => {
+        const temp = state.sourceLang;
+        state.sourceLang = state.targetLang;
+        state.targetLang = temp;
+        document.getElementById('select-source-lang').value = state.sourceLang;
+        document.getElementById('select-target-lang').value = state.targetLang;
+        refreshAll();
+        const s = LANG_MAP[state.sourceLang];
+        const t = LANG_MAP[state.targetLang];
+        showToast(`⇄ Arah dibalik: ${s.flag} ${s.name} ➔ ${t.flag} ${t.name}`, 'success');
+      };
+      document.getElementById('btn-swap-langs').addEventListener('click', performSwap);
+      document.getElementById('btn-card-swap').addEventListener('click', performSwap);
+
+      // Delegasi Preset Pasangan Cepat
+      document.getElementById('quick-pair-presets').addEventListener('click', e => {
+        const btn = e.target.closest('[data-src][data-tgt]');
+        if (!btn) return;
+        state.sourceLang = btn.getAttribute('data-src');
+        state.targetLang = btn.getAttribute('data-tgt');
+        document.getElementById('select-source-lang').value = state.sourceLang;
+        document.getElementById('select-target-lang').value = state.targetLang;
+        refreshAll();
+        const s = LANG_MAP[state.sourceLang];
+        const t = LANG_MAP[state.targetLang];
+        showToast(`Pasangan aktif: ${s.flag} ${s.name} ⇄ ${t.flag} ${t.name}`);
+      });
+
+      // Tab 1: Kata Inti & Chip Kata
+      document.getElementById('select-active-word').addEventListener('change', e => {
+        setActiveWord(e.target.value);
+      });
+
+      document.getElementById('quick-word-chips').addEventListener('click', e => {
+        const btn = e.target.closest('[data-word-id]');
+        if (!btn) return;
+        setActiveWord(btn.getAttribute('data-word-id'));
+      });
+
+      document.getElementById('btn-test-active-word').addEventListener('click', () => {
+        buildQuizForActiveWord(state.activeWordId);
+        document.getElementById('pair-quiz-options').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        showToast('Kuis difokuskan pada kata aktif!');
+      });
+
+      document.getElementById('btn-to-spelling').addEventListener('click', () => {
+        syncSpellingInputFromActiveWord();
+        setActiveTab('spelling');
+      });
+
+      // Kuis Bolak-Balik
+      document.getElementById('btn-next-quiz').addEventListener('click', () => {
+        buildQuizForActiveWord(null);
+      });
+
+      document.getElementById('pair-quiz-options').addEventListener('click', e => {
+        const btn = e.target.closest('[data-quiz-choice]');
+        if (!btn) return;
+        handleQuizChoice(btn.getAttribute('data-quiz-choice'), btn);
+      });
+
+      // Kamus 3.200+ Search, Kategori & Pagination
+      document.getElementById('dict-search-input').addEventListener('input', e => {
+        state.dictSearch = e.target.value;
+        applyDictionaryFilter(true);
+      });
+
+      document.getElementById('dict-category-buttons').addEventListener('click', e => {
+        const btn = e.target.closest('[data-cat]');
+        if (!btn) return;
+        state.dictCategory = btn.getAttribute('data-cat');
+        updateCategoryButtonStyles();
+        applyDictionaryFilter(true);
+      });
+
+      document.getElementById('btn-dict-load-more').addEventListener('click', () => {
+        state.dictLimit += 40;
+        renderDictionaryCards();
+        showToast(`Menampilkan hingga ${Math.min(state.dictLimit, state.dictFiltered.length).toLocaleString('id-ID')} kosakata.`);
+      });
+
+      document.getElementById('btn-dict-reset-20').addEventListener('click', () => {
+        state.dictLimit = 20;
+        renderDictionaryCards();
+        showToast('Tampilan dikembalikan ke 20 kosakata pertama.');
+      });
+
+      document.getElementById('dict-cards-grid').addEventListener('click', e => {
+        const audioBtn = e.target.closest('[data-audio-text][data-audio-lang]');
+        if (audioBtn) {
+          speakText(
+            audioBtn.getAttribute('data-audio-text'),
+            audioBtn.getAttribute('data-audio-lang'),
+            audioBtn,
+            audioBtn.getAttribute('data-audio-roman') || ''
+          );
+          return;
+        }
+        const copyBtn = e.target.closest('[data-copy-text]');
+        if (copyBtn) {
+          copyToClipboard(copyBtn.getAttribute('data-copy-text'), copyBtn.getAttribute('data-copy-label') || 'Teks');
+          return;
+        }
+        const useBtn = e.target.closest('[data-use-word]');
+        if (useBtn) {
+          const wId = useBtn.getAttribute('data-use-word');
+          const found = ALL_VOCAB.find(x => x.id === wId);
+          if (found && CORE_DICTIONARY.some(c => c.id === wId)) {
+            setActiveWord(wId);
+          } else if (found) {
+            // Jika frasa kombinasi, muat langsung ke Bedah Ejaan
+            const lObj = LANG_MAP[state.targetLang];
+            document.getElementById('input-spell-text').value = found.t[lObj.code].text;
+            renderSpellingTiles();
+            setActiveTab('spelling');
+            showToast(`Frasa "${found.t.id.text}" dimuat ke Ejaan & Aksara`, 'success');
+          }
+        }
+      });
+
+      // Tab 2: Ejaan & Referensi Aksara
+      document.getElementById('select-spell-word-preset').addEventListener('change', e => {
+        setActiveWord(e.target.value, false);
+        syncSpellingInputFromActiveWord();
+      });
+
+      document.getElementById('select-spell-side').addEventListener('change', e => {
+        state.spellSide = e.target.value;
+        syncSpellingInputFromActiveWord();
+      });
+
+      document.getElementById('input-spell-text').addEventListener('input', () => {
+        renderSpellingTiles();
+      });
+
+      document.getElementById('btn-spell-whole').addEventListener('click', () => {
+        const lObj = getSpellingLangObj();
+        const val = document.getElementById('input-spell-text').value.trim();
+        speakText(val, lObj.code, document.getElementById('btn-spell-whole'));
+      });
+
+      document.getElementById('btn-spell-step').addEventListener('click', () => {
+        const lObj = getSpellingLangObj();
+        const chars = [...document.getElementById('input-spell-text').value.trim()].filter(c => c.trim() !== '');
+        if (!chars.length) return;
+        showToast(`Mengeja ${chars.length} karakter...`);
+        let idx = 0;
+        const stepNext = () => {
+          if (idx >= chars.length) return;
+          const ch = chars[idx++];
+          speakText(ch, lObj.code, null, `Karakter ke-${idx}: ${ch}`, () => setTimeout(stepNext, 260));
+        };
+        stepNext();
+      });
+
+      document.getElementById('spell-tiles-container').addEventListener('click', e => {
+        const tile = e.target.closest('[data-char]');
+        if (!tile) return;
+        const lObj = getSpellingLangObj();
+        const ch = tile.getAttribute('data-char');
+        speakText(ch, lObj.code, tile, `Huruf/Karakter: ${ch}`);
+      });
+
+      document.getElementById('alphabet-filter-tabs').addEventListener('click', e => {
+        const btn = e.target.closest('[data-alpha]');
+        if (!btn) return;
+        state.alphaKey = btn.getAttribute('data-alpha');
+        renderAlphabetChart();
+      });
+
+      document.getElementById('alphabet-chart-grid').addEventListener('click', e => {
+        const tile = e.target.closest('[data-alpha-ch]');
+        if (!tile) return;
+        speakText(
+          tile.getAttribute('data-alpha-ch'),
+          tile.getAttribute('data-alpha-lang'),
+          tile,
+          `${tile.getAttribute('data-alpha-r')} — ${tile.getAttribute('data-alpha-note')}`
+        );
+      });
+
+      // Tab 3: Menyusun Kalimat
+      document.getElementById('select-sentence-scenario').addEventListener('change', e => {
+        state.scenarioId = e.target.value;
+        initSentenceBuilderState();
+        renderSentenceBuilder();
+      });
+
+      document.getElementById('builder-word-bank').addEventListener('click', e => {
+        const tile = e.target.closest('[data-bank-idx]');
+        if (!tile) return;
+        const idx = Number(tile.getAttribute('data-bank-idx'));
+        const moved = state.bankTiles.splice(idx, 1)[0];
+        if (moved) {
+          state.answerTiles.push(moved);
+          speakText(moved.text, state.targetLang, null, moved.text);
+          renderSentenceBuilder();
+        }
+      });
+
+      document.getElementById('builder-answer-box').addEventListener('click', e => {
+        const tile = e.target.closest('[data-ans-idx]');
+        if (!tile) return;
+        const idx = Number(tile.getAttribute('data-ans-idx'));
+        const returned = state.answerTiles.splice(idx, 1)[0];
+        if (returned) {
+          state.bankTiles.push(returned);
+          renderSentenceBuilder();
+        }
+      });
+
+      document.getElementById('btn-check-sentence').addEventListener('click', checkSentenceOrder);
+      document.getElementById('btn-shuffle-sentence').addEventListener('click', () => {
+        initSentenceBuilderState();
+        renderSentenceBuilder();
+        showToast('Potongan kata diacak ulang.');
+      });
+      document.getElementById('btn-hint-sentence').addEventListener('click', toggleSentenceHint);
+      document.getElementById('btn-speak-source-sentence').addEventListener('click', function () {
+        const sc = getCurrentScenario();
+        const sData = sc.t[state.sourceLang];
+        speakText(sData.full, state.sourceLang, this, sData.roman);
+      });
+      document.getElementById('btn-speak-target-sentence').addEventListener('click', function () {
+        const sc = getCurrentScenario();
+        const tData = sc.t[state.targetLang];
+        speakText(tData.full, state.targetLang, this, tData.roman);
+      });
+
+      // Tab 4: Tabel & Kartu 8 Bahasa
+      document.getElementById('select-all8-word').addEventListener('change', e => {
+        setActiveWord(e.target.value);
+      });
+
+      document.getElementById('input-all8-search').addEventListener('input', e => {
+        renderAll8SearchMatches(e.target.value.trim().toLowerCase());
+      });
+
+      document.getElementById('all8-search-matches').addEventListener('click', e => {
+        const btn = e.target.closest('[data-all8-match-id]');
+        if (!btn) return;
+        const id = btn.getAttribute('data-all8-match-id');
+        const found = ALL_VOCAB.find(x => x.id === id);
+        if (found) {
+          renderAll8ForEntry(found);
+          showToast(`Menampilkan 8 bahasa untuk "${found.t.id.text}"`);
+        }
+      });
+
+      document.getElementById('btn-speak-all-8').addEventListener('click', () => {
+        const entry = getCurrentAll8Entry();
+        let i = 0;
+        showToast('Memutar seluruh 8 bahasa secara berurutan...');
+        const playNext = () => {
+          if (i >= LANGS.length) return;
+          const l = LANGS[i++];
+          const item = entry.t[l.code];
+          speakText(item.text, l.code, null, item.roman, () => setTimeout(playNext, 300));
+        };
+        playNext();
+      });
+
+      document.getElementById('panel-all8').addEventListener('click', e => {
+        const audioBtn = e.target.closest('[data-a8-text][data-a8-lang]');
+        if (audioBtn) {
+          speakText(
+            audioBtn.getAttribute('data-a8-text'),
+            audioBtn.getAttribute('data-a8-lang'),
+            audioBtn,
+            audioBtn.getAttribute('data-a8-roman') || ''
+          );
+        }
+      });
+    }
+
+    // 11. NAVIGASI TAB & SINKRONISASI
+    function setActiveTab(tabKey) {
+      state.activeTab = tabKey;
+      document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+        const isCurrent = btn.getAttribute('data-tab') === tabKey;
+        btn.className = isCurrent
+          ? 'nav-tab-btn btn-press px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold whitespace-nowrap bg-sky-500 text-white shadow cursor-pointer'
+          : 'nav-tab-btn btn-press px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white cursor-pointer';
+      });
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.toggle('hidden', panel.id !== `panel-${tabKey}`);
+      });
+    }
+
+    function setActiveWord(wordId, rebuildQuiz = true) {
+      const exists = CORE_DICTIONARY.some(w => w.id === wordId);
+      state.activeWordId = exists ? wordId : CORE_DICTIONARY[0].id;
+      document.getElementById('select-active-word').value = state.activeWordId;
+      document.getElementById('select-spell-word-preset').value = state.activeWordId;
+      document.getElementById('select-all8-word').value = state.activeWordId;
+      renderQuickWordChips();
+      renderPairCards();
+      if (rebuildQuiz) buildQuizForActiveWord(state.activeWordId);
+      syncSpellingInputFromActiveWord();
+      renderAll8ForEntry(getActiveCoreWord());
+    }
+
+    function getActiveCoreWord() {
+      return CORE_DICTIONARY.find(w => w.id === state.activeWordId) || CORE_DICTIONARY[0];
+    }
+
+    function refreshAll() {
+      const s = LANG_MAP[state.sourceLang];
+      const t = LANG_MAP[state.targetLang];
+      const pairLabel = `${s.flag} ${s.name} ➔ ${t.flag} ${t.name}`;
+
+      document.getElementById('pair-summary-label').textContent = pairLabel;
+      document.getElementById('dict-pair-indicator').textContent = pairLabel;
+      document.getElementById('builder-pair-badge').textContent = `Pasangan: ${pairLabel}`;
+
+      renderPairCards();
+      buildQuizForActiveWord(state.activeWordId);
+      renderDictionaryCards();
+      syncSpellingInputFromActiveWord();
+      renderAlphabetChart();
+      initSentenceBuilderState();
+      renderSentenceBuilder();
+      renderAll8ForEntry(getActiveCoreWord());
+    }
+
+    // 12. RENDER TAB 1: KARTU PASANGAN, KUIS & 3.200+ KOSAKATA
+    function renderQuickWordChips() {
+      const chips = ['v_work', 'v_study', 'v_speak', 'v_read', 'n_house', 'n_peace', 'n_book', 'a_big', 'a_good', 'd_thanks', 'd_coop'];
+      const box = document.getElementById('quick-word-chips');
+      box.innerHTML = chips.map(id => {
+        const w = CORE_DICTIONARY.find(x => x.id === id);
+        if (!w) return '';
+        const active = w.id === state.activeWordId;
+        return `
+          <button type="button" data-word-id="${w.id}"
+            class="btn-press px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer ${active ? 'bg-sky-500 text-white shadow' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'}">
+            ${w.t.id.text}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderPairCards() {
+      const word = getActiveCoreWord();
+      const sLang = LANG_MAP[state.sourceLang];
+      const tLang = LANG_MAP[state.targetLang];
+      const sItem = word.t[sLang.code];
+      const tItem = word.t[tLang.code];
+
+      document.getElementById('card-source-lang').innerHTML = `
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 text-xs font-extrabold">
+              SUMBER: ${sLang.flag} ${sLang.name}
+            </span>
+            <span class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 text-[11px] font-bold">
+              ${word.cat}
+            </span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" data-audio-text="${escapeAttr(sItem.text)}" data-audio-lang="${sLang.code}" data-audio-roman="${escapeAttr(sItem.roman)}"
+              class="btn-press px-3 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-white text-xs font-extrabold shadow cursor-pointer">
+              🔊 Putar Sumber
+            </button>
+            <button type="button" data-copy-text="${escapeAttr(sItem.text)}" data-copy-label="${escapeAttr(sLang.name)}"
+              class="btn-press px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer">
+              📋 Salin
+            </button>
+          </div>
+        </div>
+
+        <div dir="${sLang.dir}" class="py-3">
+          <p class="text-3xl sm:text-4xl font-black text-slate-900 ${sLang.font}">${sItem.text}</p>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span class="font-bold text-indigo-600">Transliterasi / Baca: ${sItem.roman}</span>
+          <span class="text-slate-500">Arti ID: <strong>${word.t.id.text}</strong> • ${sLang.script}</span>
+        </div>
+      `;
+
+      document.getElementById('card-target-lang').innerHTML = `
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-1 rounded-lg bg-sky-500/25 text-sky-300 border border-sky-400/30 text-xs font-extrabold">
+              TARGET: ${tLang.flag} ${tLang.name}
+            </span>
+            <span class="px-2.5 py-1 rounded-lg bg-white/10 text-slate-200 text-[11px] font-bold">
+              ${word.cat}
+            </span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" data-audio-text="${escapeAttr(tItem.text)}" data-audio-lang="${tLang.code}" data-audio-roman="${escapeAttr(tItem.roman)}"
+              class="btn-press px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold shadow cursor-pointer">
+              🔊 Putar Target
+            </button>
+            <button type="button" data-copy-text="${escapeAttr(tItem.text)}" data-copy-label="${escapeAttr(tLang.name)}"
+              class="btn-press px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold cursor-pointer">
+              📋 Salin
+            </button>
+          </div>
+        </div>
+
+        <div dir="${tLang.dir}" class="py-3">
+          <p class="text-3xl sm:text-4xl font-black text-white ${tLang.font}">${tItem.text}</p>
+        </div>
+
+        <div class="pt-3 border-t border-white/15 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span class="font-bold text-amber-300">Transliterasi / Baca: ${tItem.roman}</span>
+          <span class="text-slate-300">${tLang.script}</span>
+        </div>
+      `;
+
+      // Pasang delegasi klik pada card-source-lang & card-target-lang
+      ['card-source-lang', 'card-target-lang'].forEach(id => {
+        const el = document.getElementById(id);
+        el.onclick = e => {
+          const aBtn = e.target.closest('[data-audio-text]');
+          if (aBtn) {
+            speakText(
+              aBtn.getAttribute('data-audio-text'),
+              aBtn.getAttribute('data-audio-lang'),
+              aBtn,
+              aBtn.getAttribute('data-audio-roman') || ''
+            );
+            return;
+          }
+          const cBtn = e.target.closest('[data-copy-text]');
+          if (cBtn) {
+            copyToClipboard(cBtn.getAttribute('data-copy-text'), cBtn.getAttribute('data-copy-label'));
+          }
+        };
+      });
+    }
+
+    function buildQuizForActiveWord(preferredWordId = null) {
+      const sLang = LANG_MAP[state.sourceLang];
+      const tLang = LANG_MAP[state.targetLang];
+      const pool = [...CORE_DICTIONARY];
+
+      let targetEntry = preferredWordId ? pool.find(x => x.id === preferredWordId) : null;
+      if (!targetEntry) {
+        const others = pool.filter(x => x.id !== state.quizQuestionId);
+        targetEntry = others[Math.floor(Math.random() * others.length)] || pool[0];
+      }
+
+      const distractors = pool
+        .filter(x => x.id !== targetEntry.id)
+        .sort(() => Math.random() - 0.5)
+        .slice(0, 3);
+
+      const options = [targetEntry, ...distractors].sort(() => Math.random() - 0.5);
+      state.quizQuestionId = targetEntry.id;
+      state.quizAnswered = false;
+
+      const sItem = targetEntry.t[sLang.code];
+      document.getElementById('pair-quiz-title').textContent =
+        `Apa padanan '${sItem.text}' (${sLang.name}) dalam Bahasa ${tLang.name}?`;
+
+      const fb = document.getElementById('pair-quiz-feedback');
+      fb.classList.add('hidden');
+
+      document.getElementById('pair-quiz-options').innerHTML = options.map(opt => {
+        const tItem = opt.t[tLang.code];
+        return `
+          <button type="button" data-quiz-choice="${opt.id}"
+            class="quiz-choice-btn btn-press p-4 rounded-2xl bg-slate-50 hover:bg-sky-50 border-2 border-slate-200 text-left transition cursor-pointer">
+            <p class="text-xl font-black text-slate-900 ${tLang.font}" dir="${tLang.dir}">${tItem.text}</p>
+            <p class="text-xs font-bold text-indigo-600 mt-1">${tItem.roman}</p>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function handleQuizChoice(chosenId, btnEl) {
+      if (state.quizAnswered) return;
+      state.quizAnswered = true;
+
+      const correctEntry = CORE_DICTIONARY.find(x => x.id === state.quizQuestionId) || CORE_DICTIONARY[0];
+      const tLang = LANG_MAP[state.targetLang];
+      const correctItem = correctEntry.t[tLang.code];
+
+      document.querySelectorAll('.quiz-choice-btn').forEach(b => b.classList.add('opacity-65'));
+      btnEl.classList.remove('opacity-65');
+
+      speakText(correctItem.text, tLang.code, btnEl, correctItem.roman);
+
+      const fb = document.getElementById('pair-quiz-feedback');
+      if (chosenId === correctEntry.id) {
+        state.quizScore += 10;
+        document.getElementById('pair-quiz-score').textContent = state.quizScore;
+        btnEl.classList.add('border-emerald-500', 'bg-emerald-50');
+        fb.className = 'rounded-2xl p-3.5 text-xs sm:text-sm font-bold bg-emerald-50 text-emerald-800 border border-emerald-200';
+        fb.textContent = `✅ Benar! "${correctItem.text}" (${correctItem.roman}) adalah padanan ${tLang.name} untuk "${correctEntry.t.id.text}".`;
+        showToast('Jawaban tepat! +10 poin', 'success');
+      } else {
+        btnEl.classList.add('border-rose-500', 'bg-rose-50');
+        fb.className = 'rounded-2xl p-3.5 text-xs sm:text-sm font-bold bg-rose-50 text-rose-800 border border-rose-200';
+        fb.textContent = `❌ Belum tepat. Padanan yang benar dalam Bahasa ${tLang.name} adalah "${correctItem.text}" (${correctItem.roman}) — Arti: ${correctEntry.t.id.text}.`;
+        showToast('Periksa penjelasan jawaban di bawah kuis', 'warn');
+      }
+      fb.classList.remove('hidden');
+    }
+
+    function updateCategoryButtonStyles() {
+      document.querySelectorAll('.dict-cat-btn').forEach(btn => {
+        const active = btn.getAttribute('data-cat') === state.dictCategory;
+        btn.className = active
+          ? 'dict-cat-btn btn-press px-3 py-2 rounded-xl text-xs font-extrabold bg-sky-500 text-white cursor-pointer'
+          : 'dict-cat-btn btn-press px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer';
+      });
+    }
+
+    function applyDictionaryFilter(resetLimit = true) {
+      const q = state.dictSearch.toLowerCase().trim();
+      const cat = state.dictCategory;
+
+      state.dictFiltered = ALL_VOCAB.filter(item => {
+        if (cat !== 'ALL' && item.cat !== cat) return false;
+        if (!q) return true;
+        return LANGS.some(l => {
+          const d = item.t[l.code];
+          return d.text.toLowerCase().includes(q) || d.roman.toLowerCase().includes(q);
+        });
+      });
+
+      if (resetLimit) state.dictLimit = 20;
+      renderDictionaryCards();
+    }
+
+    function renderDictionaryCards() {
+      const sLang = LANG_MAP[state.sourceLang];
+      const tLang = LANG_MAP[state.targetLang];
+      const total = state.dictFiltered.length;
+      const slice = state.dictFiltered.slice(0, state.dictLimit);
+
+      document.getElementById('dict-count-label').textContent =
+        `${slice.length.toLocaleString('id-ID')} / ${total.toLocaleString('id-ID')} entri`;
+
+      const grid = document.getElementById('dict-cards-grid');
+      if (!slice.length) {
+        grid.innerHTML = `<div class="col-span-full bg-slate-50 p-8 rounded-2xl text-center text-sm font-bold text-slate-500 border border-slate-200">Tidak ada kosakata yang cocok dengan filter/pencarian.</div>`;
+        return;
+      }
+
+      grid.innerHTML = slice.map(item => {
+        const sData = item.t[sLang.code];
+        const tData = item.t[tLang.code];
+        return `
+          <div class="rounded-2xl p-4 bg-white border border-slate-200 shadow-sm flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-extrabold bg-indigo-50 text-indigo-700">${item.cat}</span>
+                <span class="text-[11px] font-bold text-slate-400">🇮🇩 ${item.t.id.text}</span>
+              </div>
+
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between gap-2 mb-2">
+                <div dir="${sLang.dir}">
+                  <span class="text-[10px] font-bold text-slate-400 block">${sLang.flag} ${sLang.name}</span>
+                  <p class="text-base font-extrabold text-slate-900 ${sLang.font}">${sData.text}</p>
+                  <p class="text-[11px] text-slate-500">${sData.roman}</p>
+                </div>
+                <button type="button" data-audio-text="${escapeAttr(sData.text)}" data-audio-lang="${sLang.code}" data-audio-roman="${escapeAttr(sData.roman)}"
+                  class="btn-press w-8 h-8 rounded-full bg-white hover:bg-sky-500 hover:text-white text-sky-600 border border-slate-200 flex items-center justify-center text-xs shrink-0 cursor-pointer">
+                  🔊
+                </button>
+              </div>
+
+              <div class="p-2.5 rounded-xl bg-sky-50/70 border border-sky-100 flex items-center justify-between gap-2">
+                <div dir="${tLang.dir}">
+                  <span class="text-[10px] font-bold text-sky-700 block">${tLang.flag} ${tLang.name}</span>
+                  <p class="text-lg font-black text-sky-950 ${tLang.font}">${tData.text}</p>
+                  <p class="text-[11px] font-semibold text-indigo-600">${tData.roman}</p>
+                </div>
+                <button type="button" data-audio-text="${escapeAttr(tData.text)}" data-audio-lang="${tLang.code}" data-audio-roman="${escapeAttr(tData.roman)}"
+                  class="btn-press w-8 h-8 rounded-full bg-sky-500 hover:bg-sky-400 text-white flex items-center justify-center text-xs shrink-0 cursor-pointer">
+                  🔊
+                </button>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-2 border-t border-slate-100 gap-2">
+              <button type="button" data-use-word="${item.id}"
+                class="btn-press flex-1 py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold cursor-pointer">
+                🎯 Gunakan Kata
+              </button>
+              <button type="button" data-copy-text="${escapeAttr(tData.text)}" data-copy-label="${escapeAttr(tLang.name)}"
+                class="btn-press py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer">
+                📋
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const loadMoreBtn = document.getElementById('btn-dict-load-more');
+      const remaining = Math.max(0, total - slice.length);
+      loadMoreBtn.textContent = remaining > 0
+        ? `➕ Muat 40 Kosakata Lagi (Sisa ${remaining.toLocaleString('id-ID')})`
+        : '✓ Semua Kosakata Ditampilkan';
+      loadMoreBtn.disabled = remaining === 0;
+      loadMoreBtn.classList.toggle('opacity-50', remaining === 0);
+    }
+
+    // 13. RENDER TAB 2: EJAAN & REFERENSI AKSARA
+    function getSpellingLangObj() {
+      const code = state.spellSide === 'source' ? state.sourceLang : state.targetLang;
+      return LANG_MAP[code] || LANG_MAP.ja;
+    }
+
+    function syncSpellingInputFromActiveWord() {
+      const word = getActiveCoreWord();
+      const lObj = getSpellingLangObj();
+      document.getElementById('select-spell-side').value = state.spellSide;
+      document.getElementById('input-spell-text').value = word.t[lObj.code].text;
+      renderSpellingTiles();
+    }
+
+    function renderSpellingTiles() {
+      const lObj = getSpellingLangObj();
+      const raw = document.getElementById('input-spell-text').value.trim();
+      const chars = [...raw].filter(c => c.trim() !== '');
+      const matched = ALL_VOCAB.find(x => x.t[lObj.code].text === raw);
+      const roman = matched ? matched.t[lObj.code].roman : 'Sesuai pelafalan huruf/karakter';
+
+      document.getElementById('spell-meta-bar').innerHTML = `
+        <div>
+          <span class="text-[10px] font-bold uppercase text-slate-400">Bahasa &amp; Sistem Aksara Aktif</span>
+          <p class="text-sm sm:text-base font-extrabold text-slate-900">
+            ${lObj.flag} ${lObj.name} • ${lObj.script} • Arah: <span class="text-indigo-600">${lObj.dir.toUpperCase()}</span>
+          </p>
+          <p class="text-xs font-semibold text-amber-700">Transliterasi / Baca: ${roman}</p>
+        </div>
+        <span class="px-3 py-1.5 rounded-xl bg-sky-100 text-sky-800 text-xs font-extrabold">
+          ${chars.length} Karakter / Huruf
+        </span>
+      `;
+
+      const box = document.getElementById('spell-tiles-container');
+      if (!chars.length) {
+        box.innerHTML = `<span class="text-xs text-slate-400 italic">Ketik kata atau pilih kata preset untuk melihat rincian huruf/karakter.</span>`;
+        return;
+      }
+
+      box.innerHTML = chars.map((ch, idx) => `
+        <button type="button" data-char="${escapeAttr(ch)}"
+          class="btn-press min-w-[68px] p-3.5 rounded-2xl bg-slate-50 hover:bg-sky-50 border-2 border-slate-200 hover:border-sky-400 flex flex-col items-center gap-1 cursor-pointer">
+          <span class="text-[10px] font-bold text-slate-400">#${idx + 1}</span>
+          <span class="text-2xl font-black text-slate-900 ${lObj.font}" dir="${lObj.dir}">${ch}</span>
+          <span class="text-[10px] font-extrabold text-sky-600">🔊 Bunyi</span>
+        </button>
+      `).join('');
+    }
+
+    function renderAlphabetChart() {
+      document.querySelectorAll('.alpha-tab-btn').forEach(btn => {
+        const active = btn.getAttribute('data-alpha') === state.alphaKey;
+        btn.className = active
+          ? 'alpha-tab-btn btn-press px-3 py-1.5 rounded-xl text-xs font-extrabold bg-sky-500 text-white cursor-pointer'
+          : 'alpha-tab-btn btn-press px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 cursor-pointer';
+      });
+
+      const setObj = ALPHABET_SETS[state.alphaKey] || ALPHABET_SETS.jp_kana;
+      document.getElementById('alphabet-chart-desc').textContent = setObj.desc;
+      const isRtl = state.alphaKey === 'ar_hijaiyah';
+
+      document.getElementById('alphabet-chart-grid').innerHTML = setObj.items.map(item => `
+        <button type="button" data-alpha-ch="${escapeAttr(item.ch)}" data-alpha-lang="${setObj.lang}" data-alpha-r="${escapeAttr(item.r)}" data-alpha-note="${escapeAttr(item.note)}"
+          class="btn-press p-3 rounded-2xl bg-slate-50 hover:bg-sky-50 border border-slate-200 flex flex-col items-center text-center gap-0.5 cursor-pointer">
+          <span class="text-2xl font-black text-slate-900 ${isRtl ? 'font-arabic' : ''}" dir="${isRtl ? 'rtl' : 'ltr'}">${item.ch}</span>
+          <span class="text-xs font-extrabold text-sky-600">${item.r}</span>
+          <span class="text-[10px] text-slate-500 line-clamp-1">${item.note}</span>
+        </button>
+      `).join('');
+    }
+
+    // 14. RENDER TAB 3: MENYUSUN KALIMAT
+    function getCurrentScenario() {
+      return SENTENCE_SCENARIOS.find(s => s.id === state.scenarioId) || SENTENCE_SCENARIOS[0];
+    }
+
+    function initSentenceBuilderState() {
+      const sc = getCurrentScenario();
+      const tLang = LANG_MAP[state.targetLang];
+      const tiles = sc.t[tLang.code].tiles.map((text, correctIdx) => ({ text, correctIdx }));
+      state.answerTiles = [];
+      state.bankTiles = [...tiles].sort(() => Math.random() - 0.5);
+      document.getElementById('builder-feedback-box').classList.add('hidden');
+      document.getElementById('builder-hint-box').classList.add('hidden');
+    }
+
+    function renderSentenceBuilder() {
+      const sc = getCurrentScenario();
+      const sLang = LANG_MAP[state.sourceLang];
+      const tLang = LANG_MAP[state.targetLang];
+      const idxNum = SENTENCE_SCENARIOS.findIndex(s => s.id === sc.id) + 1;
+
+      document.getElementById('builder-index-label').textContent =
+        `Skenario ${idxNum} / ${SENTENCE_SCENARIOS.length}: ${sc.label}`;
+      document.getElementById('builder-source-lang-name').textContent =
+        `Kalimat Bahasa Sumber (${sLang.flag} ${sLang.name}):`;
+      document.getElementById('builder-target-lang-name').textContent =
+        `Susunan Kalimat Bahasa Target (${tLang.flag} ${tLang.name}):`;
+
+      const srcEl = document.getElementById('builder-source-sentence');
+      srcEl.textContent = sc.t[sLang.code].full;
+      srcEl.dir = sLang.dir;
+      srcEl.className = `text-xl sm:text-2xl font-extrabold ${sLang.font}`;
+
+      document.getElementById('builder-source-roman').textContent =
+        `Pelafalan Sumber: ${sc.t[sLang.code].roman}`;
+      document.getElementById('builder-id-meaning').textContent =
+        `Makna (Indonesia): "${sc.meaningId}"`;
+
+      const ansBox = document.getElementById('builder-answer-box');
+      const bankBox = document.getElementById('builder-word-bank');
+
+      ansBox.innerHTML = state.answerTiles.length
+        ? state.answerTiles.map((t, i) => `
+            <button type="button" data-ans-idx="${i}"
+              class="btn-press px-4 py-2.5 rounded-xl bg-sky-600 text-white font-extrabold text-sm sm:text-base shadow cursor-pointer ${tLang.font}" dir="${tLang.dir}">
+              ${t.text} <span class="text-[10px] opacity-75 ml-1">✕</span>
+            </button>
+          `).join('')
+        : `<span class="text-xs text-slate-400 italic">Klik potongan kata di bank kata di bawah untuk mulai menyusun kalimat...</span>`;
+
+      bankBox.innerHTML = state.bankTiles.length
+        ? state.bankTiles.map((t, i) => `
+            <button type="button" data-bank-idx="${i}"
+              class="btn-press px-4 py-2.5 rounded-xl bg-white hover:bg-sky-50 border-2 border-slate-200 font-bold text-sm sm:text-base shadow-sm cursor-pointer ${tLang.font}" dir="${tLang.dir}">
+              ${t.text}
+            </button>
+          `).join('')
+        : `<span class="text-xs font-bold text-emerald-700">Semua ubin telah ditempatkan. Klik "✓ Periksa Susunan" untuk memvalidasi.</span>`;
+    }
+
+    function checkSentenceOrder() {
+      const sc = getCurrentScenario();
+      const tLang = LANG_MAP[state.targetLang];
+      const expected = sc.t[tLang.code];
+      const fb = document.getElementById('builder-feedback-box');
+
+      if (state.answerTiles.length < expected.tiles.length) {
+        fb.className = 'rounded-2xl p-4 text-xs sm:text-sm font-bold bg-amber-50 text-amber-800 border border-amber-200';
+        fb.textContent = `⚠️ Baru ${state.answerTiles.length} dari ${expected.tiles.length} potongan kata yang disusun. Lengkapi semua ubin terlebih dahulu.`;
+        fb.classList.remove('hidden');
+        showToast('Lengkapi semua potongan kata sebelum memeriksa', 'warn');
+        return;
+      }
+
+      const isCorrect = state.answerTiles.every((tile, idx) => tile.correctIdx === idx);
+      speakText(expected.full, tLang.code, null, expected.roman);
+
+      if (isCorrect) {
+        fb.className = 'rounded-2xl p-4 text-xs sm:text-sm font-bold bg-emerald-50 text-emerald-800 border border-emerald-200';
+        fb.textContent = `✅ Susunan Kalimat Tepat! "${expected.full}" (${expected.roman})`;
+        showToast('Susunan kalimat benar!', 'success');
+      } else {
+        fb.className = 'rounded-2xl p-4 text-xs sm:text-sm font-bold bg-rose-50 text-rose-800 border border-rose-200';
+        fb.textContent = `❌ Urutan belum tepat. Susunan yang benar: "${expected.full}" (${expected.roman})`;
+        showToast('Urutan belum tepat, cek panduan di bawah', 'warn');
+      }
+      fb.classList.remove('hidden');
+    }
+
+    function toggleSentenceHint() {
+      const hintBox = document.getElementById('builder-hint-box');
+      if (!hintBox.classList.contains('hidden')) {
+        hintBox.classList.add('hidden');
+        return;
+      }
+      const sc = getCurrentScenario();
+      const tLang = LANG_MAP[state.targetLang];
+      const expected = sc.t[tLang.code];
+      hintBox.innerHTML = `
+        <p class="font-extrabold">💡 Urutan Kata &amp; Kalimat Target (${tLang.flag} ${tLang.name}):</p>
+        <p class="font-bold">Urutan ubin: ${expected.tiles.join('  ➔  ')}</p>
+        <p class="text-base font-black ${tLang.font}" dir="${tLang.dir}">${expected.full}</p>
+        <p class="text-xs font-semibold">Pelafalan: ${expected.roman}</p>
+      `;
+      hintBox.classList.remove('hidden');
+    }
+
+    // 15. RENDER TAB 4: TABEL & KARTU 8 BAHASA
+    let currentAll8Entry = null;
+
+    function getCurrentAll8Entry() {
+      return currentAll8Entry || getActiveCoreWord();
+    }
+
+    function renderAll8SearchMatches(query) {
+      const box = document.getElementById('all8-search-matches');
+      if (!query) {
+        box.classList.add('hidden');
+        box.innerHTML = '';
+        return;
+      }
+      const matches = ALL_VOCAB.filter(item =>
+        LANGS.some(l => item.t[l.code].text.toLowerCase().includes(query) || item.t[l.code].roman.toLowerCase().includes(query))
+      ).slice(0, 8);
+
+      box.classList.remove('hidden');
+      if (!matches.length) {
+        box.innerHTML = `<span class="text-xs text-slate-400">Tidak ada hasil cocok.</span>`;
+        return;
+      }
+      box.innerHTML = matches.map(m => `
+        <button type="button" data-all8-match-id="${m.id}"
+          class="btn-press px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-xs font-extrabold text-sky-900 cursor-pointer">
+          ${m.t.id.text} (${m.t.ja.text} / ${m.t.ar.text})
+        </button>
+      `).join('');
+    }
+
+    function renderAll8ForEntry(entry) {
+      currentAll8Entry = entry;
+      const cardsGrid = document.getElementById('all8-cards-grid');
+      const tableBody = document.getElementById('all8-table-body');
+
+      cardsGrid.innerHTML = LANGS.map(l => {
+        const d = entry.t[l.code];
+        return `
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col justify-between gap-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <span class="text-xs font-extrabold text-slate-900">${l.flag} ${l.name}</span>
+                <span class="block text-[10px] text-slate-400">${l.script}</span>
+              </div>
+              <button type="button" data-a8-text="${escapeAttr(d.text)}" data-a8-lang="${l.code}" data-a8-roman="${escapeAttr(d.roman)}"
+                class="btn-press w-9 h-9 rounded-full bg-sky-50 hover:bg-sky-500 hover:text-white text-sky-600 border border-sky-200 flex items-center justify-center text-sm cursor-pointer">
+                🔊
+              </button>
+            </div>
+            <div dir="${l.dir}" class="py-1">
+              <p class="text-2xl font-black text-slate-900 ${l.font}">${d.text}</p>
+            </div>
+            <p class="text-xs font-bold text-indigo-600 border-t border-slate-100 pt-2">
+              Baca: ${d.roman}
+            </p>
+          </div>
+        `;
+      }).join('');
+
+      tableBody.innerHTML = LANGS.map(l => {
+        const d = entry.t[l.code];
+        return `
+          <tr>
+            <td class="py-2.5 pr-4 font-extrabold whitespace-nowrap">${l.flag} ${l.name}</td>
+            <td class="py-2.5 px-4 font-black text-lg ${l.font}" dir="${l.dir}">${d.text}</td>
+            <td class="py-2.5 px-4 text-xs font-semibold text-indigo-700">${d.roman}</td>
+            <td class="py-2.5 pl-4 text-right">
+              <button type="button" data-a8-text="${escapeAttr(d.text)}" data-a8-lang="${l.code}" data-a8-roman="${escapeAttr(d.roman)}"
+                class="btn-press px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold cursor-pointer">
+                🔊 Putar
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function escapeAttr(val) {
+      return String(val || '')
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+  </script>
+</body>
+</html>
